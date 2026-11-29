@@ -35,7 +35,7 @@ const IMAGES = {
    ADMIN DATA SYNC – Tự động đồng bộ dữ liệu từ Cloud (Firebase Realtime Database)
    Giúp mọi người dùng ở các thiết bị khác nhau luôn thấy cùng dữ liệu mới nhất
 ═══════════════════════════════════════════════════ */
-const FIREBASE_DB_URL = 'https://dabbit-57287-default-rtdb.asia-southeast1.firebasedatabase.app/dabbit_admin_data.json';
+const FIREBASE_DB_URL = 'https://dabit-57287-default-rtdb.asia-southeast1.firebasedatabase.app/dabbit_admin_data.json';
 
 function applyAdminData(customData) {
   let data = customData;
