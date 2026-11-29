@@ -1,18 +1,23 @@
-# Ignore raw camera originals (not used by the website)
-anh/*.JPG
-anh/*.jpeg
-anh/*.jpg
-anh/*.PNG
-anh/*.png
+# Ignore only the raw uncompressed originals (not the optimized subfolder)
+anh/IMG_*
 anh/album1/
-anh/couple/*
-!anh/couple/optimized/
-anh/tet/*
-!anh/tet/optimized/
-anh/tot nghiep/*
-!anh/tot nghiep/optimized/
+anh/couple/*.JPG
+anh/couple/*.jpeg
+anh/couple/*.jpg
+anh/couple/*.PNG
+anh/couple/*.png
+anh/tet/*.JPG
+anh/tet/*.jpeg
+anh/tet/*.jpg
+anh/tet/*.PNG
+anh/tet/*.png
+anh/tot nghiep/*.JPG
+anh/tot nghiep/*.jpeg
+anh/tot nghiep/*.jpg
+anh/tot nghiep/*.PNG
+anh/tot nghiep/*.png
 
-# OS and temporary files
+# OS & temp
 .DS_Store
 *.log
 .vercel

@@ -1065,13 +1065,13 @@
       </div>
       <div class="adm-topbar-actions">
         <button class="btn btn-outline btn-sm" onclick="resetToDefaults()" title="Reset về mặc định">↺ Reset</button>
-        <button class="btn btn-outline btn-sm" onclick="window.open('index.html','_blank')" title="Xem trang chính">👁 Preview</button>
+        <button class="btn btn-outline btn-sm" onclick="window.open('/','_blank')" title="Xem trang chính">👁 Preview</button>
         <button class="btn btn-primary btn-sm" onclick="saveAllData()">💾 Lưu tất cả</button>
         <!-- Mobile "⋯" overflow menu -->
         <button class="topbar-more-btn" id="topbar-more-btn" onclick="toggleTopbarMenu()" title="Thêm">⋯</button>
         <div class="topbar-actions-dropdown" id="topbar-dropdown">
           <button class="btn btn-primary btn-sm" onclick="saveAllData();closeTopbarMenu()">💾 Lưu tất cả</button>
-          <button class="btn btn-outline btn-sm" onclick="window.open('index.html','_blank');closeTopbarMenu()">👁 Preview</button>
+          <button class="btn btn-outline btn-sm" onclick="window.open('/','_blank');closeTopbarMenu()">👁 Preview</button>
           <button class="btn btn-outline btn-sm" onclick="resetToDefaults();closeTopbarMenu()">↺ Reset</button>
         </div>
       </div>
@@ -1110,21 +1110,10 @@
           <button class="btn btn-outline" onclick="navigateTo('portfolio')">📷 Quản lý Portfolio</button>
           <button class="btn btn-outline" onclick="navigateTo('pricing')">💰 Cập nhật giá</button>
           <button class="btn btn-outline" onclick="navigateTo('content')">✏️ Sửa tiêu đề</button>
-          <button class="btn btn-outline" onclick="window.open('index.html','_blank')">👁 Xem trang chủ</button>
         </div>
 
         <div class="dash-notice">
-          <strong>⚠️ Lưu ý:</strong> Tất cả thay đổi được lưu vào <code>localStorage</code> của trình duyệt.
-          Khi bạn nhấn <strong>"Lưu tất cả"</strong>, trang chủ <code>index.html</code> sẽ tự động đọc và hiển thị nội dung mới.
-          Upload ảnh lớn (>2MB) sẽ hiển thị cảnh báo — hãy dùng đường dẫn file local thay thế.
-        </div>
-
-        <div class="section-sep"><div class="section-sep-line"></div><div class="section-sep-text">Trạng thái lưu</div><div class="section-sep-line"></div></div>
-        <div class="card" style="margin-bottom:0;">
-          <div class="card-title">📊 Dữ liệu đã lưu trong localStorage</div>
-          <div id="saved-data-info" style="font-size:12px;color:var(--text-muted);line-height:2;">
-            Chưa có dữ liệu. Nhấn "Lưu tất cả" để lưu.
-          </div>
+          <strong>💡 Lưu ý:</strong> Sau khi chỉnh sửa, nhớ nhấn <strong>"Lưu tất cả"</strong> để áp dụng thay đổi lên trang chủ.
         </div>
       </div>
 
@@ -1133,14 +1122,10 @@
         <div class="card">
           <div class="card-title">🖼️ 3 Ảnh Hero Slider</div>
           <p style="font-size:12px;color:var(--text-muted);margin-bottom:18px;">
-            Nhập đường dẫn file (ví dụ: <code>anh/couple/optimized/IMG_1365.JPG</code>) hoặc upload ảnh mới.
+            Nhập đường dẫn ảnh hoặc tải ảnh mới lên từ máy / điện thoại.
           </p>
           <div class="hero-slides-grid" id="hero-slides-grid">
             <!-- Populated by JS -->
-          </div>
-          <div style="margin-top:18px;display:flex;gap:10px;">
-            <button class="btn btn-primary" onclick="saveHero()">💾 Lưu Hero</button>
-            <button class="btn btn-outline" onclick="resetHero()">↺ Reset Hero</button>
           </div>
         </div>
       </div>
@@ -1164,14 +1149,14 @@
             <div class="cover-details">
               <div class="cover-title-group">
                 <h4 id="cover-album-name">Album Kỉ Yếu</h4>
-                <p>Ảnh bìa là ảnh ngang nổi bật hiển thị ở vị trí đầu tiên của album này trong mục "Những album ảnh chúng tôi đã thực hiện".</p>
+                <p>Ảnh bìa hiển thị ở vị trí đầu tiên khi khách xem album này trên trang chủ.</p>
               </div>
               <div class="cover-actions">
                 <button class="btn btn-primary btn-sm" onclick="openImgModal('portfolio-cover', -1)">
-                  🖼️ Tải lên / Đổi ảnh bìa riêng
+                  🖼️ Đổi ảnh bìa
                 </button>
                 <span style="font-size:11px;color:var(--text-dim);">
-                  💡 Mẹo: Bạn cũng có thể bấm nút <strong>"⭐ Đặt làm bìa"</strong> ở bất kỳ ảnh nào trong danh sách bên dưới!
+                  💡 Hoặc nhấn <strong>"⭐ Làm bìa"</strong> ở ảnh bất kỳ bên dưới.
                 </span>
               </div>
             </div>
@@ -1197,10 +1182,6 @@
           <div class="port-images-grid" id="port-images-grid">
             <!-- Populated by JS -->
           </div>
-          <div style="margin-top:18px;display:flex;gap:10px;">
-            <button class="btn btn-primary" onclick="savePortfolio()">💾 Lưu Portfolio</button>
-            <button class="btn btn-outline" onclick="resetPortfolio()">↺ Reset Portfolio</button>
-          </div>
         </div>
       </div>
 
@@ -1213,10 +1194,6 @@
           </p>
           <div class="feat-cards-grid" id="feat-cards-grid">
             <!-- Populated by JS -->
-          </div>
-          <div style="margin-top:18px;display:flex;gap:10px;">
-            <button class="btn btn-primary" onclick="saveFeatured()">💾 Lưu Featured</button>
-            <button class="btn btn-outline" onclick="resetFeatured()">↺ Reset Featured</button>
           </div>
         </div>
       </div>
@@ -1273,11 +1250,6 @@
             </div>
           </div>
 
-        </div>
-
-        <div style="margin-top:18px;display:flex;gap:10px;">
-          <button class="btn btn-primary" onclick="savePricing()">💾 Lưu Bảng giá</button>
-          <button class="btn btn-outline" onclick="resetPricing()">↺ Reset Bảng giá</button>
         </div>
       </div>
 
@@ -1347,11 +1319,6 @@
             <label>Link Messenger</label>
             <input type="text" id="cnt-messenger" value="https://m.me/thoriuoi17951035" />
           </div>
-
-          <div style="margin-top:18px;display:flex;gap:10px;">
-            <button class="btn btn-primary" onclick="saveContent()">💾 Lưu Tiêu đề</button>
-            <button class="btn btn-outline" onclick="resetContent()">↺ Reset Tiêu đề</button>
-          </div>
         </div>
       </div>
 
@@ -1361,9 +1328,8 @@
           <div class="card-title">⚙️ Cài đặt</div>
 
           <div class="settings-group">
-            <h3>💾 Quản lý dữ liệu</h3>
+            <h3>💾 Sao lưu / Khôi phục dữ liệu</h3>
             <div style="display:flex;gap:10px;flex-wrap:wrap;">
-              <button class="btn btn-primary" onclick="saveAllData()">💾 Lưu tất cả</button>
               <button class="btn btn-outline" onclick="exportData()">📤 Xuất JSON</button>
               <button class="btn btn-outline" onclick="document.getElementById('import-file').click()">📥 Nhập JSON</button>
               <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)" />
@@ -1398,11 +1364,8 @@
           <div class="settings-group" style="margin-bottom:0;">
             <h3>ℹ️ Thông tin</h3>
             <div style="font-size:12px;color:var(--text-muted);line-height:2;">
-              <div>📌 Website: <code>index.html</code></div>
-              <div>📌 Admin: <code>/admin/170905</code></div>
-              <div>📌 Storage key: <code>dabbit_admin_data</code></div>
-              <div>📌 Password key: <code>dabbit_admin_pass</code></div>
-              <div>📌 Session key: <code>dabbit_session</code> (sessionStorage)</div>
+              <div>🌐 Trang chủ: <a href="/" target="_blank" style="color:var(--accent);">thochupchet.vercel.app</a></div>
+              <div>🔐 Admin: <code>/admin/170905</code></div>
             </div>
           </div>
         </div>
@@ -1421,19 +1384,19 @@
     <h3 id="img-modal-title">Thay ảnh</h3>
 
     <div class="form-group">
-      <label>📱 Tải ảnh từ iPhone / Máy tính</label>
+      <label>📱 Tải ảnh từ máy / điện thoại</label>
       <label class="custom-file-btn" style="padding:12px;margin-bottom:6px;">
-        <span>📱 Chọn từ Thư viện ảnh / Chụp ảnh</span>
+        <span>📷 Chọn ảnh từ thư viện</span>
         <input type="file" id="modal-file-input" accept="image/*,image/heic,image/heif" onchange="handleModalFileUpload(event)" style="display:none;" />
       </label>
       <div id="modal-compress-info" style="display:none;font-size:11px;text-align:center;margin-top:6px;"></div>
     </div>
 
-    <div class="or-divider">hoặc nhập đường dẫn</div>
+    <div class="or-divider">hoặc nhập đường dẫn ảnh</div>
 
     <div class="form-group">
-      <label>Đường dẫn file (local path)</label>
-      <input type="text" id="modal-path-input" placeholder="anh/couple/optimized/IMG_xxxx.JPG" />
+      <label>Đường dẫn file</label>
+      <input type="text" id="modal-path-input" placeholder="Dán link hoặc đường dẫn ảnh vào đây..." />
     </div>
 
     <div class="img-preview-box" id="modal-preview-box" style="height:200px;margin-bottom:14px;">
@@ -1601,10 +1564,10 @@ const DEFAULT_DATA = {
     tet: {
       tagline: '90 phút chụp · 5 ảnh',
       packages: [
-        { label: 'Chụp đơn', price: '399.000đ' },
-        { label: 'Chụp + Make (không kèm tóc)', price: '499.000đ' },
-        { label: 'Chụp + Make (kèm tóc)', price: '550.000đ' },
-        { label: 'Chụp + Make + Trang phục', price: '650.000đ' },
+        { label: 'Chụp đơn', price: '599.000đ' },
+        { label: 'Chụp + Make (kèm tóc)', price: '850.000đ' },
+        { label: 'Chụp + Make + Trang phục', price: '1.000.000đ' },
+        { label: 'Chụp + Make + Trang phục VIP', price: '1.200.000đ' },
         { label: 'Cặp đôi (phụ thu)', price: '+150.000đ' }
       ],
       note: '* Giá áp dụng cho dịp Tết.\n* Liên hệ để được tư vấn concept.'
@@ -2090,7 +2053,8 @@ async function handleHeroUpload(event, idx) {
     document.getElementById(`hero-img-${idx}`).style.display = '';
     document.getElementById(`hero-path-${idx}`).value = '';
     adminData.hero[idx] = res.dataUrl;
-    showToast(`✅ Đã tối ưu Hero Slide ${idx+1} (${res.compressedKB} KB). Nhớ bấm "Lưu Hero"!`);
+    showToast(`✅ Slide ${idx+1} đã tải lên và lưu tự động (${res.compressedKB} KB).`);
+    safeSaveData();
   } catch (err) {
     showToast('❌ Không thể xử lý ảnh: ' + err.message, 'error');
   }
@@ -2201,7 +2165,7 @@ function setAsCover(idx) {
   adminData.portfolioCovers[currentPortCat] = chosenSrc;
 
   renderPortfolio();
-  showToast(`⭐ Đã chọn ảnh này làm ảnh bìa cho Album ${getCatName(currentPortCat)}! Nhớ bấm "Lưu Portfolio" để áp dụng.`);
+  safeSaveData(`⭐ Đã đặt ảnh bìa cho Album ${getCatName(currentPortCat)}!`);
 }
 
 function deletePortfolioImg(idx) {
@@ -2248,7 +2212,7 @@ async function handleBatchPortfolioUpload(event) {
   event.target.value = '';
 
   if (successCount > 0) {
-    showToast(`✅ Đã thêm ${successCount} ảnh vào Album ${getCatName(currentPortCat)}! Nhớ bấm "Lưu Portfolio" để lưu.`);
+    safeSaveData(`✅ Đã thêm ${successCount} ảnh vào Album ${getCatName(currentPortCat)}!`);
   } else {
     showToast('❌ Không thể xử lý ảnh được chọn.', 'error');
   }
@@ -2290,7 +2254,7 @@ function renderFeatured() {
           <input type="text" id="feat-cat-${idx}" value="${card.category || ''}" />
         </div>
         <div class="form-group">
-          <label>Type (filter)</label>
+          <label>Danh mục (filter)</label>
           <select id="feat-type-${idx}">
             <option value="ki-yeu-new" ${card.type==='ki-yeu-new'?'selected':''}>ki-yeu-new</option>
             <option value="couple" ${card.type==='couple'?'selected':''}>couple</option>
@@ -2622,7 +2586,7 @@ function applyModalImage() {
   if (!finalSrc) { showToast('❌ Vui lòng chọn ảnh hoặc nhập đường dẫn', 'error'); return; }
   if (modalCallback) modalCallback(finalSrc);
   closeImgModal();
-  showToast('✅ Đã cập nhật ảnh!');
+  safeSaveData('✅ Đã cập nhật và lưu ảnh!');
 }
 
 // Close modal on overlay click
@@ -2690,9 +2654,6 @@ function showToast(msg, type = 'success') {
   }, 3000);
 }
 
-/* ═══════════════════════════════════════════
-   UTILITY
-═══════════════════════════════════════════ */
 /* ═══════════════════════════════════════════
    BATCH UPLOAD MODAL
 ═══════════════════════════════════════════ */
@@ -2888,7 +2849,7 @@ function confirmBatchUpload() {
 
   renderPortfolio();
   closeBatchUploadModal();
-  showToast(`✅ Đã thêm ${readyItems.length} ảnh vào Album ${getCatName(currentPortCat)}! Nhớ bấm "Lưu Portfolio".`);
+  safeSaveData(`✅ Đã thêm ${readyItems.length} ảnh vào Album ${getCatName(currentPortCat)} và lưu tự động!`);
 }
 
 /* ═══════════════════════════════════════════
