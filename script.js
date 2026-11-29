@@ -32,20 +32,30 @@ const IMAGES = {
 };
 
 /* ═══════════════════════════════════════════════════
-   ADMIN DATA SYNC – Tự động nạp dữ liệu từ Admin Panel
-   (Lưu trữ trong localStorage với key 'dabbit_admin_data')
+   ADMIN DATA SYNC – Tự động đồng bộ dữ liệu từ Cloud (Firebase Realtime Database)
+   Giúp mọi người dùng ở các thiết bị khác nhau luôn thấy cùng dữ liệu mới nhất
 ═══════════════════════════════════════════════════ */
-function applyAdminData() {
-  const raw = localStorage.getItem('dabbit_admin_data');
-  if (!raw) return;
+const FIREBASE_DB_URL = 'https://dabbit-57287-default-rtdb.asia-southeast1.firebasedatabase.app/dabbit_admin_data.json';
+
+function applyAdminData(customData) {
+  let data = customData;
+  if (!data) {
+    const raw = localStorage.getItem('dabbit_admin_data');
+    if (raw) {
+      try {
+        data = JSON.parse(raw);
+        if (!data.version || data.version < 2) {
+          localStorage.removeItem('dabbit_admin_data');
+          data = null;
+        }
+      } catch (_) {
+        data = null;
+      }
+    }
+  }
+  if (!data) return;
 
   try {
-    const data = JSON.parse(raw);
-    // Tự động xóa dữ liệu admin cũ chưa cập nhật phiên bản mới
-    if (!data.version || data.version < 2) {
-      localStorage.removeItem('dabbit_admin_data');
-      return;
-    }
     window.__DABBIT_ADMIN_DATA = data;
 
     function esc(s) {
@@ -276,8 +286,24 @@ function applyAdminData() {
   }
 }
 
-// Chạy cập nhật ngay khi script chạy
+// Chạy cập nhật ngay từ bộ nhớ cache cục bộ (nếu có)
 applyAdminData();
+
+// Tự động đồng bộ thời gian thực từ Cloud để mọi thiết bị (máy A, máy B) thấy dữ liệu mới ngay lập tức
+(async function syncWithCloud() {
+  try {
+    const res = await fetch(FIREBASE_DB_URL + '?t=' + Date.now());
+    if (res.ok) {
+      const cloudData = await res.json();
+      if (cloudData && typeof cloudData === 'object' && cloudData.version >= 2) {
+        localStorage.setItem('dabbit_admin_data', JSON.stringify(cloudData));
+        applyAdminData(cloudData);
+      }
+    }
+  } catch (err) {
+    console.debug('Firebase sync fallback:', err);
+  }
+})();
 
 /* ───────────────────────────────────────────────────
    HERO GALLERY SLIDER & SWIPE

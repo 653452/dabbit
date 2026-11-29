@@ -1474,6 +1474,7 @@
 ═══════════════════════════════════════ -->
 <script>
 /* ─── CONSTANTS ─── */
+const FIREBASE_DB_URL = 'https://dabbit-57287-default-rtdb.asia-southeast1.firebasedatabase.app/dabbit_admin_data.json';
 const STORAGE_KEY  = 'dabbit_admin_data';
 const PASS_KEY     = 'dabbit_admin_pass';   // stores SHA-256 hash
 const SESSION_KEY  = 'dabbit_session';
@@ -1735,10 +1736,10 @@ function handleLogout() {
   location.reload();
 }
 
-function showAdmin() {
+async function showAdmin() {
   document.getElementById('login-overlay').classList.add('hidden');
   document.getElementById('admin-shell').classList.remove('hidden');
-  loadAdminData();
+  await loadAdminData();
   renderAll();
   updateDashboard();
 }
@@ -1824,7 +1825,24 @@ document.addEventListener('click', function(e) {
 /* ═══════════════════════════════════════════
    DATA MANAGEMENT
 ═══════════════════════════════════════════ */
-function loadAdminData() {
+async function loadAdminData() {
+  // Thử tải dữ liệu mới nhất từ Firebase Cloud để đồng bộ mọi thiết bị
+  try {
+    const res = await fetch(FIREBASE_DB_URL + '?t=' + Date.now());
+    if (res.ok) {
+      const cloudData = await res.json();
+      if (cloudData && typeof cloudData === 'object' && cloudData.version >= 2) {
+        adminData = deepMerge(JSON.parse(JSON.stringify(DEFAULT_DATA)), cloudData);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(adminData));
+        renderAll();
+        updateDashboard();
+        return;
+      }
+    }
+  } catch (err) {
+    console.debug('Firebase load fallback:', err);
+  }
+
   const saved = localStorage.getItem(STORAGE_KEY);
   if (saved) {
     try {
@@ -1842,6 +1860,8 @@ function loadAdminData() {
   } else {
     adminData = JSON.parse(JSON.stringify(DEFAULT_DATA));
   }
+  renderAll();
+  updateDashboard();
 }
 
 function deepMerge(target, source) {
@@ -1910,11 +1930,24 @@ function compressImage(file, maxDim = 1600, quality = 0.82) {
   });
 }
 
-function safeSaveData(successMsg = '💾 Đã lưu thay đổi!') {
+async function safeSaveData(successMsg = '💾 Đã lưu thay đổi!') {
   try {
+    // 1. Lưu cục bộ trình duyệt
     localStorage.setItem(STORAGE_KEY, JSON.stringify(adminData));
-    showToast(successMsg);
     updateDashboard();
+
+    // 2. Đồng bộ trực tiếp lên Cloud (Firebase Realtime Database) cho MỌI người dùng
+    showToast('☁️ Đang đồng bộ lên Cloud...', 'warning');
+    const res = await fetch(FIREBASE_DB_URL, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(adminData)
+    });
+    if (res.ok) {
+      showToast(successMsg ? successMsg + ' (Đã đồng bộ toàn bộ người xem)' : '✅ Đã lưu và đồng bộ cloud!');
+    } else {
+      showToast('⚠️ Đã lưu cục bộ nhưng chưa thể đồng bộ cloud: ' + res.statusText, 'warning');
+    }
     return true;
   } catch (err) {
     if (err.name === 'QuotaExceededError' || err.code === 22 || err.code === 1014) {
