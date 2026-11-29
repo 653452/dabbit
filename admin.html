@@ -1484,6 +1484,7 @@ const DEFAULT_HASH = '1476fb61d7756281fcd4b6f02dfffe2b739734ff55479d8d6361469c51
 
 /* ─── DEFAULT DATA ─── */
 const DEFAULT_DATA = {
+  version: 2,
   hero: [
     'anh/couple/optimized/IMG_1365.JPG',
     'anh/couple/optimized/IMG_1366.JPG',
@@ -1828,8 +1829,13 @@ function loadAdminData() {
   if (saved) {
     try {
       adminData = JSON.parse(saved);
-      // Merge missing keys with defaults
-      adminData = deepMerge(JSON.parse(JSON.stringify(DEFAULT_DATA)), adminData);
+      if (!adminData.version || adminData.version < 2) {
+        localStorage.removeItem(STORAGE_KEY);
+        adminData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      } else {
+        // Merge missing keys with defaults
+        adminData = deepMerge(JSON.parse(JSON.stringify(DEFAULT_DATA)), adminData);
+      }
     } catch(e) {
       adminData = JSON.parse(JSON.stringify(DEFAULT_DATA));
     }

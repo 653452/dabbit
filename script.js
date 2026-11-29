@@ -41,6 +41,11 @@ function applyAdminData() {
 
   try {
     const data = JSON.parse(raw);
+    // Tự động xóa dữ liệu admin cũ chưa cập nhật phiên bản mới
+    if (!data.version || data.version < 2) {
+      localStorage.removeItem('dabbit_admin_data');
+      return;
+    }
     window.__DABBIT_ADMIN_DATA = data;
 
     function esc(s) {
