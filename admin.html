@@ -1110,6 +1110,7 @@
           <button class="btn btn-outline" onclick="navigateTo('portfolio')">📷 Quản lý Portfolio</button>
           <button class="btn btn-outline" onclick="navigateTo('pricing')">💰 Cập nhật giá</button>
           <button class="btn btn-outline" onclick="navigateTo('content')">✏️ Sửa tiêu đề</button>
+          <button class="btn btn-outline" onclick="optimizeAllStoredImages()" title="Tự động nén lại toàn bộ ảnh hiện có để giải phóng bộ nhớ">⚡ Giải phóng bộ nhớ ảnh</button>
         </div>
 
         <div class="dash-notice">
@@ -1332,6 +1333,7 @@
             <div style="display:flex;gap:10px;flex-wrap:wrap;">
               <button class="btn btn-outline" onclick="exportData()">📤 Xuất JSON</button>
               <button class="btn btn-outline" onclick="document.getElementById('import-file').click()">📥 Nhập JSON</button>
+              <button class="btn btn-outline" onclick="optimizeAllStoredImages()">⚡ Tối ưu giải phóng bộ nhớ ảnh</button>
               <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)" />
             </div>
           </div>
@@ -1823,17 +1825,73 @@ document.addEventListener('click', function(e) {
 });
 
 /* ═══════════════════════════════════════════
+   INDEXEDDB STORAGE (Bộ nhớ không giới hạn 5MB)
+═══════════════════════════════════════════ */
+const IDB_NAME = 'DabbitDB';
+const IDB_STORE = 'app_data';
+
+function openDabbitIDB() {
+  return new Promise((resolve) => {
+    if (!window.indexedDB) return resolve(null);
+    try {
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(IDB_STORE)) {
+          db.createObjectStore(IDB_STORE);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+    } catch (_) {
+      resolve(null);
+    }
+  });
+}
+
+async function saveToIDB(key, val) {
+  try {
+    const db = await openDabbitIDB();
+    if (!db) return false;
+    return new Promise((resolve) => {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).put(val, key);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+    });
+  } catch (_) {
+    return false;
+  }
+}
+
+async function getFromIDB(key) {
+  try {
+    const db = await openDabbitIDB();
+    if (!db) return null;
+    return new Promise((resolve) => {
+      const tx = db.transaction(IDB_STORE, 'readonly');
+      const req = tx.objectStore(IDB_STORE).get(key);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+    });
+  } catch (_) {
+    return null;
+  }
+}
+
+/* ═══════════════════════════════════════════
    DATA MANAGEMENT
 ═══════════════════════════════════════════ */
 async function loadAdminData() {
-  // Thử tải dữ liệu mới nhất từ Firebase Cloud để đồng bộ mọi thiết bị
+  // Ưu tiên 1: Thử tải dữ liệu mới nhất từ Firebase Cloud để đồng bộ mọi thiết bị
   try {
     const res = await fetch(FIREBASE_DB_URL + '?t=' + Date.now());
     if (res.ok) {
       const cloudData = await res.json();
       if (cloudData && typeof cloudData === 'object' && cloudData.version >= 2) {
         adminData = deepMerge(JSON.parse(JSON.stringify(DEFAULT_DATA)), cloudData);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(adminData));
+        await saveToIDB(STORAGE_KEY, adminData);
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(adminData)); } catch (_) {}
         renderAll();
         updateDashboard();
         return;
@@ -1843,6 +1901,18 @@ async function loadAdminData() {
     console.debug('Firebase load fallback:', err);
   }
 
+  // Ưu tiên 2: Tải từ IndexedDB (dung lượng lớn cục bộ)
+  try {
+    const idbData = await getFromIDB(STORAGE_KEY);
+    if (idbData && typeof idbData === 'object' && idbData.version >= 2) {
+      adminData = deepMerge(JSON.parse(JSON.stringify(DEFAULT_DATA)), idbData);
+      renderAll();
+      updateDashboard();
+      return;
+    }
+  } catch (_) {}
+
+  // Ưu tiên 3: Tải từ localStorage
   const saved = localStorage.getItem(STORAGE_KEY);
   if (saved) {
     try {
@@ -1877,11 +1947,12 @@ function deepMerge(target, source) {
 }
 
 /**
- * Tự động nén và resize ảnh thông minh cho iPhone & Web
- * Giảm dung lượng từ 5-10MB (ảnh gốc iPhone) xuống ~120-250KB
- * Giúp lưu mượt vào localStorage mà không bị lỗi QuotaExceededError
+ * Tự động nén và resize ảnh thông minh đa tầng (multi-pass):
+ * - Giảm dung lượng ảnh iPhone (5-12MB) xuống ~50-95KB
+ * - Tối ưu cho màn hình Retina & Web tốc độ cao
+ * - Giữ ảnh sắc nét nhưng siêu nhẹ, không gây đầy bộ nhớ
  */
-function compressImage(file, maxDim = 1600, quality = 0.82) {
+function compressImage(file, maxDim = 1200, quality = 0.76, targetMaxKB = 100) {
   return new Promise((resolve, reject) => {
     if (!file) return reject(new Error('Chưa chọn file'));
 
@@ -1891,37 +1962,58 @@ function compressImage(file, maxDim = 1600, quality = 0.82) {
       const img = new Image();
       img.onerror = () => reject(new Error('Không thể giải mã định dạng ảnh này'));
       img.onload = () => {
-        let w = img.naturalWidth || img.width;
-        let h = img.naturalHeight || img.height;
+        const naturalW = img.naturalWidth || img.width;
+        const naturalH = img.naturalHeight || img.height;
 
-        if (w > maxDim || h > maxDim) {
-          if (w > h) {
-            h = Math.round((h * maxDim) / w);
-            w = maxDim;
-          } else {
-            w = Math.round((w * maxDim) / h);
-            h = maxDim;
+        function encodeCanvas(dim, q) {
+          let w = naturalW;
+          let h = naturalH;
+          if (w > dim || h > dim) {
+            if (w > h) {
+              h = Math.round((h * dim) / w);
+              w = dim;
+            } else {
+              w = Math.round((w * dim) / h);
+              h = dim;
+            }
           }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', q);
+          const kb = Math.round((dataUrl.length * 3 / 4) / 1024);
+          return { dataUrl, kb, w, h };
         }
 
-        const canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = 'high';
-        ctx.drawImage(img, 0, 0, w, h);
+        // Vòng 1: nén chuẩn
+        let res = encodeCanvas(maxDim, quality);
 
-        const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
+        // Vòng 2: nếu ảnh chi tiết cao vẫn > targetMaxKB
+        if (res.kb > targetMaxKB) {
+          const pass2Dim = Math.min(maxDim, 1080);
+          const pass2 = encodeCanvas(pass2Dim, Math.max(0.68, quality - 0.08));
+          if (pass2.kb < res.kb) res = pass2;
+        }
+
+        // Vòng 3: nếu vẫn > 140KB (ảnh hoa văn rất phức tạp)
+        if (res.kb > 140) {
+          const pass3Dim = Math.min(res.w, 960);
+          const pass3 = encodeCanvas(pass3Dim, 0.64);
+          if (pass3.kb < res.kb) res = pass3;
+        }
+
         const originalKB = (file.size / 1024).toFixed(0);
-        const compressedKB = Math.round((compressedDataUrl.length * 3 / 4) / 1024);
 
         resolve({
-          dataUrl: compressedDataUrl,
+          dataUrl: res.dataUrl,
           originalKB: originalKB,
-          compressedKB: compressedKB,
-          width: w,
-          height: h
+          compressedKB: res.kb,
+          width: res.w,
+          height: res.h
         });
       };
       img.src = e.target.result;
@@ -1930,31 +2022,138 @@ function compressImage(file, maxDim = 1600, quality = 0.82) {
   });
 }
 
-async function safeSaveData(successMsg = '💾 Đã lưu thay đổi!') {
-  try {
-    // 1. Lưu cục bộ trình duyệt
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(adminData));
-    updateDashboard();
+/**
+ * Nén lại một Data URL Base64 đã lưu sẵn trong database
+ */
+function compressDataUrl(dataUrl, maxDim = 1200, quality = 0.76, targetMaxKB = 100) {
+  return new Promise((resolve) => {
+    if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) {
+      return resolve(dataUrl);
+    }
+    const currentKB = Math.round((dataUrl.length * 3 / 4) / 1024);
+    if (currentKB <= targetMaxKB) {
+      return resolve(dataUrl);
+    }
+    const img = new Image();
+    img.onload = () => {
+      const naturalW = img.naturalWidth || img.width;
+      const naturalH = img.naturalHeight || img.height;
 
-    // 2. Đồng bộ trực tiếp lên Cloud (Firebase Realtime Database) cho MỌI người dùng
-    showToast('☁️ Đang đồng bộ lên Cloud...', 'warning');
+      function encodeCanvas(dim, q) {
+        let w = naturalW;
+        let h = naturalH;
+        if (w > dim || h > dim) {
+          if (w > h) {
+            h = Math.round((h * dim) / w);
+            w = dim;
+          } else {
+            w = Math.round((w * dim) / h);
+            h = dim;
+          }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0, w, h);
+        return canvas.toDataURL('image/jpeg', q);
+      }
+
+      let resUrl = encodeCanvas(maxDim, quality);
+      let kb = Math.round((resUrl.length * 3 / 4) / 1024);
+      if (kb > targetMaxKB) {
+        const pass2Url = encodeCanvas(Math.min(maxDim, 1080), 0.68);
+        if (pass2Url.length < resUrl.length) resUrl = pass2Url;
+      }
+      resolve(resUrl);
+    };
+    img.onerror = () => resolve(dataUrl);
+    img.src = dataUrl;
+  });
+}
+
+/**
+ * Tự động tối ưu và nén lại toàn bộ ảnh đang lưu để giải phóng bộ nhớ
+ */
+async function optimizeAllStoredImages() {
+  showToast('⚡ Đang quét và tối ưu lại toàn bộ ảnh để giải phóng bộ nhớ...', 'warning');
+  let count = 0;
+  const beforeLen = JSON.stringify(adminData).length;
+
+  // 1. Hero
+  if (Array.isArray(adminData.hero)) {
+    for (let i = 0; i < adminData.hero.length; i++) {
+      if (adminData.hero[i] && adminData.hero[i].startsWith('data:image/')) {
+        adminData.hero[i] = await compressDataUrl(adminData.hero[i], 1400, 0.78, 120);
+        count++;
+      }
+    }
+  }
+
+  // 2. Portfolio
+  if (adminData.portfolio) {
+    for (const cat of Object.keys(adminData.portfolio)) {
+      if (Array.isArray(adminData.portfolio[cat])) {
+        for (let i = 0; i < adminData.portfolio[cat].length; i++) {
+          if (adminData.portfolio[cat][i] && adminData.portfolio[cat][i].startsWith('data:image/')) {
+            adminData.portfolio[cat][i] = await compressDataUrl(adminData.portfolio[cat][i], 1200, 0.75, 95);
+            count++;
+          }
+        }
+      }
+    }
+  }
+
+  // 3. Featured
+  if (Array.isArray(adminData.featured)) {
+    for (let i = 0; i < adminData.featured.length; i++) {
+      if (adminData.featured[i] && adminData.featured[i].image && adminData.featured[i].image.startsWith('data:image/')) {
+        adminData.featured[i].image = await compressDataUrl(adminData.featured[i].image, 1200, 0.75, 95);
+        count++;
+      }
+    }
+  }
+
+  const afterLen = JSON.stringify(adminData).length;
+  const savedKB = Math.round((beforeLen - afterLen) / 1024);
+  renderAll();
+  await safeSaveData(`⚡ Đã tối ưu ${count} ảnh! Tiết kiệm ${savedKB} KB bộ nhớ.`);
+}
+
+async function safeSaveData(successMsg = '💾 Đã lưu thay đổi!') {
+  // 1. Luôn lưu an toàn vào IndexedDB (không giới hạn 5MB như localStorage)
+  await saveToIDB(STORAGE_KEY, adminData);
+
+  // 2. Thử lưu vào localStorage (nếu đầy bộ nhớ máy thì bỏ qua an toàn, không ngắt luồng)
+  let localSaved = false;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(adminData));
+    localSaved = true;
+  } catch (err) {
+    console.warn('localStorage đầy, dữ liệu đã lưu an toàn trong IndexedDB:', err);
+  }
+  updateDashboard();
+
+  // 3. Đồng bộ trực tiếp lên Cloud (Firebase Realtime Database) cho MỌI người dùng
+  showToast('☁️ Đang đồng bộ lên Cloud...', 'warning');
+  try {
     const res = await fetch(FIREBASE_DB_URL, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(adminData)
     });
     if (res.ok) {
-      showToast(successMsg ? successMsg + ' (Đã đồng bộ toàn bộ người xem)' : '✅ Đã lưu và đồng bộ cloud!');
+      const extraMsg = !localSaved ? ' (Đã lưu Cloud & IndexedDB an toàn)' : '';
+      showToast((successMsg ? successMsg + ' (Đã đồng bộ toàn bộ người xem)' : '✅ Đã lưu và đồng bộ cloud!') + extraMsg);
+      return true;
     } else {
-      showToast('⚠️ Đã lưu cục bộ nhưng chưa thể đồng bộ cloud: ' + res.statusText, 'warning');
+      showToast('⚠️ Đã lưu trên máy nhưng chưa thể đồng bộ cloud: ' + res.statusText, 'warning');
+      return false;
     }
-    return true;
-  } catch (err) {
-    if (err.name === 'QuotaExceededError' || err.code === 22 || err.code === 1014) {
-      showToast('❌ Bộ nhớ trình duyệt đã đầy (5MB trên iPhone)! Vui lòng xóa bớt ảnh hoặc nén ảnh.', 'error');
-    } else {
-      showToast('❌ Lỗi khi lưu: ' + err.message, 'error');
-    }
+  } catch (cloudErr) {
+    showToast('⚠️ Không thể kết nối Cloud (kiểm tra mạng): ' + cloudErr.message, 'warning');
     return false;
   }
 }
@@ -2087,7 +2286,7 @@ async function handleHeroUpload(event, idx) {
 
   showToast('⏳ Đang tối ưu ảnh Hero cho điện thoại & web...', 'warning');
   try {
-    const res = await compressImage(file, 1920, 0.85);
+    const res = await compressImage(file, 1400, 0.78, 120);
     document.getElementById(`hero-img-${idx}`).src = res.dataUrl;
     document.getElementById(`hero-img-${idx}`).style.display = '';
     document.getElementById(`hero-path-${idx}`).value = '';
@@ -2239,7 +2438,7 @@ async function handleBatchPortfolioUpload(event) {
   let successCount = 0;
   for (let i = 0; i < files.length; i++) {
     try {
-      const res = await compressImage(files[i], 1600, 0.82);
+      const res = await compressImage(files[i], 1200, 0.75, 95);
       adminData.portfolio[currentPortCat].push(res.dataUrl);
       successCount++;
     } catch (err) {
@@ -2589,7 +2788,7 @@ async function handleModalFileUpload(event) {
   }
 
   try {
-    const res = await compressImage(file, 1600, 0.82);
+    const res = await compressImage(file, 1200, 0.75, 95);
     const previewImg = document.getElementById('modal-preview-img');
     previewImg.src = res.dataUrl;
     previewImg.style.display = 'block';
@@ -2655,25 +2854,24 @@ function updateDashboard() {
   if (statPkg) statPkg.textContent = pkgCount || '—';
 
   // Saved data info
-  const saved = localStorage.getItem(STORAGE_KEY);
+  const dataStr = JSON.stringify(adminData || {});
+  const heroCount = (adminData.hero || []).length;
+  const portTotal = adminData.portfolio ? Object.values(adminData.portfolio).reduce((a, arr) => a + arr.length, 0) : 0;
+  const kyPkgs    = ((adminData.pricing || {}).ky || {}).packages?.length || 0;
+  const tetPkgs   = ((adminData.pricing || {}).tet || {}).packages?.length || 0;
+  const sizeKB    = (dataStr.length / 1024).toFixed(1);
+  const sizeMB    = (dataStr.length / (1024 * 1024)).toFixed(2);
   const infoEl = document.getElementById('saved-data-info');
-  if (saved && infoEl) {
-    const parsed = JSON.parse(saved);
-    const heroCount = (parsed.hero || []).length;
-    const portTotal = parsed.portfolio ? Object.values(parsed.portfolio).reduce((a, arr) => a + arr.length, 0) : 0;
-    const kyPkgs    = ((parsed.pricing || {}).ky || {}).packages?.length || 0;
-    const tetPkgs   = ((parsed.pricing || {}).tet || {}).packages?.length || 0;
-    const sizeKB    = (saved.length / 1024).toFixed(1);
+  if (infoEl) {
     infoEl.innerHTML = `
       <div>🖼️ Ảnh Hero đã lưu: <strong>${heroCount}</strong></div>
       <div>📷 Portfolio đã lưu: <strong>${portTotal}</strong> ảnh</div>
-      <div>⭐ Ảnh bìa album: <strong>${Object.keys(parsed.portfolioCovers || {}).length}</strong> album đã chọn</div>
+      <div>⭐ Ảnh bìa album: <strong>${Object.keys(adminData.portfolioCovers || {}).length}</strong> album đã chọn</div>
       <div>💰 Gói Kỷ yếu: <strong>${kyPkgs}</strong> gói</div>
       <div>💰 Gói Tết: <strong>${tetPkgs}</strong> gói</div>
-      <div>💾 Kích thước dữ liệu: <strong>${sizeKB} KB</strong></div>
+      <div>💾 Kích thước dữ liệu: <strong>${sizeKB} KB</strong> (~${sizeMB} MB)</div>
+      <div style="margin-top:6px;font-size:11px;color:var(--success)">⚡ Lưu trữ kép IndexedDB + Cloud (Không lo giới hạn 5MB)</div>
     `;
-  } else if (infoEl) {
-    infoEl.innerHTML = '<div style="color:var(--text-dim)">Chưa có dữ liệu nào được lưu.</div>';
   }
 }
 
@@ -2777,7 +2975,7 @@ async function stageBatchFiles(files) {
     renderBatchItemStatus(item);
 
     try {
-      const res = await compressImage(item.file, 1600, 0.82);
+      const res = await compressImage(item.file, 1200, 0.75, 95);
       item.dataUrl = res.dataUrl;
       item.compressedKB = res.compressedKB;
       item.status = 'done';

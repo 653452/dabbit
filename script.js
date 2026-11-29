@@ -289,6 +289,25 @@ function applyAdminData(customData) {
 // Chạy cập nhật ngay từ bộ nhớ cache cục bộ (nếu có)
 applyAdminData();
 
+// Thử tải cache từ IndexedDB nếu localStorage chưa có hoặc bị đầy
+try {
+  if (window.indexedDB) {
+    const idbReq = indexedDB.open('DabbitDB', 1);
+    idbReq.onsuccess = (e) => {
+      const db = e.target.result;
+      if (db.objectStoreNames.contains('app_data')) {
+        const tx = db.transaction('app_data', 'readonly');
+        const getReq = tx.objectStore('app_data').get('dabbit_admin_data');
+        getReq.onsuccess = () => {
+          if (getReq.result && !window.__DABBIT_ADMIN_DATA) {
+            applyAdminData(getReq.result);
+          }
+        };
+      }
+    };
+  }
+} catch (_) {}
+
 // Tự động đồng bộ thời gian thực từ Cloud để mọi thiết bị (máy A, máy B) thấy dữ liệu mới ngay lập tức
 (async function syncWithCloud() {
   try {
@@ -296,7 +315,26 @@ applyAdminData();
     if (res.ok) {
       const cloudData = await res.json();
       if (cloudData && typeof cloudData === 'object' && cloudData.version >= 2) {
-        localStorage.setItem('dabbit_admin_data', JSON.stringify(cloudData));
+        try {
+          localStorage.setItem('dabbit_admin_data', JSON.stringify(cloudData));
+        } catch (_) {
+          // Bỏ qua lỗi QuotaExceededError trên localStorage
+        }
+        try {
+          if (window.indexedDB) {
+            const idbReq = indexedDB.open('DabbitDB', 1);
+            idbReq.onupgradeneeded = (e) => {
+              if (!e.target.result.objectStoreNames.contains('app_data')) {
+                e.target.result.createObjectStore('app_data');
+              }
+            };
+            idbReq.onsuccess = (e) => {
+              const db = e.target.result;
+              const tx = db.transaction('app_data', 'readwrite');
+              tx.objectStore('app_data').put(cloudData, 'dabbit_admin_data');
+            };
+          }
+        } catch (_) {}
         applyAdminData(cloudData);
       }
     }
