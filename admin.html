@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>DABBIT PHOTO – Admin Panel</title>
   <style>
     /* ═══════════════════════════════════════════
@@ -1019,8 +1022,11 @@
   <!-- SIDEBAR -->
   <nav class="adm-sidebar" id="adm-sidebar">
     <div class="adm-sidebar-logo">
-      <div class="brand">DABBIT</div>
-      <div class="brand-sub">Admin Panel</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div class="brand">DABBIT</div>
+        <span class="badge badge-accent" style="font-size:9px;padding:2px 6px;">v2.2</span>
+      </div>
+      <div class="brand-sub">Admin Panel · Unlimited Storage</div>
     </div>
     <div class="adm-nav">
       <div class="adm-nav-item active" data-panel="dashboard">
@@ -1062,6 +1068,7 @@
           <span></span><span></span><span></span>
         </button>
         <div class="adm-topbar-title" id="topbar-title">Dashboard</div>
+        <span class="badge badge-accent" style="font-size:10px;padding:3px 8px;">v2.2 (Đã fix 5MB)</span>
       </div>
       <div class="adm-topbar-actions">
         <button class="btn btn-outline btn-sm" onclick="resetToDefaults()" title="Reset về mặc định">↺ Reset</button>
@@ -1111,6 +1118,7 @@
           <button class="btn btn-outline" onclick="navigateTo('pricing')">💰 Cập nhật giá</button>
           <button class="btn btn-outline" onclick="navigateTo('content')">✏️ Sửa tiêu đề</button>
           <button class="btn btn-outline" onclick="optimizeAllStoredImages()" title="Tự động nén lại toàn bộ ảnh hiện có để giải phóng bộ nhớ">⚡ Giải phóng bộ nhớ ảnh</button>
+          <button class="btn btn-outline" onclick="cleanOldLocalStorageCache()" title="Xóa bộ nhớ đệm cũ trong localStorage">🧹 Dọn sạch bộ nhớ đệm</button>
         </div>
 
         <div class="dash-notice">
@@ -1891,7 +1899,12 @@ async function loadAdminData() {
       if (cloudData && typeof cloudData === 'object' && cloudData.version >= 2) {
         adminData = deepMerge(JSON.parse(JSON.stringify(DEFAULT_DATA)), cloudData);
         await saveToIDB(STORAGE_KEY, adminData);
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(adminData)); } catch (_) {}
+        const dataStr = JSON.stringify(adminData);
+        if (dataStr.length < 3.5 * 1024 * 1024) {
+          try { localStorage.setItem(STORAGE_KEY, dataStr); } catch (_) {}
+        } else {
+          try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+        }
         renderAll();
         updateDashboard();
         return;
@@ -2126,13 +2139,20 @@ async function safeSaveData(successMsg = '💾 Đã lưu thay đổi!') {
   // 1. Luôn lưu an toàn vào IndexedDB (không giới hạn 5MB như localStorage)
   await saveToIDB(STORAGE_KEY, adminData);
 
-  // 2. Thử lưu vào localStorage (nếu đầy bộ nhớ máy thì bỏ qua an toàn, không ngắt luồng)
+  // 2. Thử lưu vào localStorage (nếu dữ liệu < 3.5MB; nếu lớn hơn thì lưu IndexedDB + Cloud để tránh nghẽn 5MB)
   let localSaved = false;
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(adminData));
-    localSaved = true;
-  } catch (err) {
-    console.warn('localStorage đầy, dữ liệu đã lưu an toàn trong IndexedDB:', err);
+  const jsonStr = JSON.stringify(adminData);
+  if (jsonStr.length < 3.5 * 1024 * 1024) {
+    try {
+      localStorage.setItem(STORAGE_KEY, jsonStr);
+      localSaved = true;
+    } catch (err) {
+      console.warn('localStorage đầy, đã chuyển sang lưu an toàn trong IndexedDB:', err);
+      try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+    }
+  } else {
+    // Dữ liệu lớn hơn 3.5MB: lưu an toàn trong IndexedDB & Cloud, dọn sạch localStorage để tránh nghẽn
+    try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
   }
   updateDashboard();
 
@@ -2155,6 +2175,17 @@ async function safeSaveData(successMsg = '💾 Đã lưu thay đổi!') {
   } catch (cloudErr) {
     showToast('⚠️ Không thể kết nối Cloud (kiểm tra mạng): ' + cloudErr.message, 'warning');
     return false;
+  }
+}
+
+async function cleanOldLocalStorageCache() {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+    await saveToIDB(STORAGE_KEY, adminData);
+    showToast('🧹 Đã dọn sạch bộ nhớ đệm localStorage! Dữ liệu được lưu trong IndexedDB & Cloud.');
+    updateDashboard();
+  } catch (e) {
+    showToast('❌ Lỗi: ' + e.message, 'error');
   }
 }
 
