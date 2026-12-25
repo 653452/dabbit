@@ -972,6 +972,7 @@ applyAdminData();
       // Tiêu đề thư mục rõ ràng (span đủ hàng)
       const header = document.createElement('div');
       header.className = 'port-folder-header';
+      header.dataset.folderId = folder.id;
 
       const info = document.createElement('div');
       info.className = 'port-folder-info';
@@ -987,14 +988,7 @@ applyAdminData();
       info.appendChild(title);
       info.appendChild(count);
 
-      const viewAllBtn = document.createElement('button');
-      viewAllBtn.type = 'button';
-      viewAllBtn.className = 'port-folder-view-btn';
-      viewAllBtn.dataset.folderId = folder.id;
-      viewAllBtn.textContent = 'Xem album ↗';
-
       header.appendChild(info);
-      header.appendChild(viewAllBtn);
       portGrid.appendChild(header);
 
       const isExpanded = expandedFolderIds.has(folder.id);
@@ -1108,10 +1102,7 @@ applyAdminData();
         const rect = moreWrap.getBoundingClientRect();
         if (rect.top < 0) {
           const prevHeader = Array.from(portGrid.querySelectorAll('.port-folder-header'))
-            .find(h => {
-              const btn = h.querySelector('.port-folder-view-btn');
-              return btn && btn.dataset.folderId === folderId;
-            });
+            .find(h => h.dataset.folderId === folderId);
           if (prevHeader) prevHeader.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
       }
@@ -1803,13 +1794,6 @@ function makeImagePinchZoomable(imgEl, containerEl, onNavigate) {
   const portfolioGridEl = document.getElementById('portfolio-grid');
   if (portfolioGridEl) {
     portfolioGridEl.addEventListener('click', (e) => {
-      const viewAllBtn = e.target.closest('.port-folder-view-btn');
-      if (viewAllBtn && portfolioGridEl.contains(viewAllBtn)) {
-        const folderId = viewAllBtn.dataset.folderId || 'all';
-        openModal(folderId, null, 0);
-        return;
-      }
-
       const item = e.target.closest('.port-item');
       if (!item || !portfolioGridEl.contains(item) || item.dataset.noModal === 'true') return;
       const category = item.dataset.folderId || item.dataset.category || 'all';
@@ -2139,17 +2123,6 @@ function makeImagePinchZoomable(imgEl, containerEl, onNavigate) {
   const calNextBtn    = document.getElementById('cal-next');
   const calTodayBtn   = document.getElementById('cal-today-btn');
 
-  const infoBadge     = document.getElementById('cal-info-badge');
-  const infoStatus    = document.getElementById('cal-info-status');
-  const infoDayName   = document.getElementById('cal-info-dayname');
-  const infoDateStr   = document.getElementById('cal-info-datestr');
-  const infoDesc      = document.getElementById('cal-info-desc');
-  const bookBtn       = document.getElementById('cal-book-btn');
-
-  // Khung giờ bận
-  const slotsCount    = document.getElementById('cal-slots-count');
-  const slotsList     = document.getElementById('cal-slots-list');
-
   if (!calDaysGrid || !calMonthTitle) return;
 
   /**
@@ -2193,11 +2166,6 @@ function makeImagePinchZoomable(imgEl, containerEl, onNavigate) {
     'Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4',
     'Tháng 5', 'Tháng 6', 'Tháng 7', 'Tháng 8',
     'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'
-  ];
-
-  const DAY_NAMES = [
-    'Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư',
-    'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'
   ];
 
   function formatDateKey(d) {
@@ -2425,7 +2393,6 @@ function makeImagePinchZoomable(imgEl, containerEl, onNavigate) {
 
         dayCell.addEventListener('click', () => {
           selectedDate = new Date(date);
-          updateInfoPanel(date, events);
           // Update selected style
           calDaysGrid.querySelectorAll('.cal-day').forEach(el => el.classList.remove('cal-day--selected'));
           dayCell.classList.add('cal-day--selected');
@@ -2433,118 +2400,6 @@ function makeImagePinchZoomable(imgEl, containerEl, onNavigate) {
       }
 
       calDaysGrid.appendChild(dayCell);
-    }
-
-    // Cập nhật thông tin ngày đang chọn
-    const selectedKey = formatDateKey(selectedDate);
-    updateInfoPanel(selectedDate, eventsByDate[selectedKey] || []);
-  }
-
-  function updateInfoPanel(date, events = []) {
-    const dayOfWeek = DAY_NAMES[date.getDay()];
-    const d = date.getDate();
-    const m = date.getMonth() + 1;
-    const y = date.getFullYear();
-    const isPast = date < today;
-
-    if (infoDayName) infoDayName.textContent = dayOfWeek;
-    if (infoDateStr) infoDateStr.textContent = `${d} Tháng ${m}, ${y}`;
-
-    if (isPast) {
-      if (infoBadge) infoBadge.className = 'cal-info-badge cal-info-badge--busy';
-      if (infoStatus) infoStatus.textContent = 'Ngày đã qua';
-      if (infoDesc) infoDesc.textContent = 'Ngày này đã trôi qua. Vui lòng chọn một ngày từ hôm nay trở đi để xem lịch trống.';
-      if (slotsCount) slotsCount.textContent = '0 ca';
-      if (slotsList) {
-        slotsList.innerHTML = `
-          <div class="cal-slot-item">
-            <span style="color: var(--text-muted); font-size: 13px;">Ngày đã qua, không khả dụng</span>
-          </div>`;
-      }
-      if (bookBtn) {
-        bookBtn.style.opacity = '0.4';
-        bookBtn.style.pointerEvents = 'none';
-      }
-    }
-    // Ngày hoàn toàn trống (0 sự kiện bận)
-    else if (!events || events.length === 0) {
-      if (infoBadge) infoBadge.className = 'cal-info-badge cal-info-badge--available';
-      if (infoStatus) infoStatus.textContent = 'Còn trống lịch chụp';
-      if (infoDesc) infoDesc.textContent = 'Tuyệt vời! Ngày này studio hiện đang hoàn toàn trống lịch. Bạn có thể chọn bất kỳ khung giờ nào thuận tiện nhất.';
-      if (slotsCount) slotsCount.textContent = 'Trống cả ngày';
-      if (slotsList) {
-        slotsList.innerHTML = `
-          <div class="cal-slot-item cal-slot-free">
-            <div class="cal-slot-time">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 14 10"/></svg>
-              <span>Cả ngày (Sáng & Chiều)</span>
-            </div>
-            <span class="cal-slot-tag cal-slot-tag--free">Còn trống</span>
-          </div>
-          <p class="cal-slots-hint">✨ Bạn có thể thoải mái chọn bất kỳ khung giờ nào trong ngày để đặt lịch chụp.</p>`;
-      }
-      if (bookBtn) {
-        bookBtn.style.opacity = '1';
-        bookBtn.style.pointerEvents = 'all';
-        bookBtn.querySelector('span').textContent = 'ĐẶT LỊCH NGÀY NÀY';
-        bookBtn.href = `https://m.me/thoriuoi17951035?text=${encodeURIComponent(`Chào DABBIT PHOTO! Mình muốn đặt lịch chụp vào ${dayOfWeek}, ngày ${d}/${m}/${y} ạ!`)}`;
-      }
-    }
-    // Ngày có sự kiện bận (theo giờ hoặc cả ngày)
-    else {
-      const hasAllDay = events.some(ev => ev.isAllDay);
-
-      if (hasAllDay) {
-        if (infoBadge) infoBadge.className = 'cal-info-badge cal-info-badge--busy';
-        if (infoStatus) infoStatus.textContent = 'Kín lịch cả ngày';
-        if (infoDesc) infoDesc.textContent = 'Rất tiếc, ngày này DABBIT PHOTO đã kín lịch chụp cả ngày. Bạn có thể liên hệ để studio hỗ trợ sắp xếp ca phù hợp hoặc chọn ngày khác nhé!';
-        if (slotsCount) slotsCount.textContent = 'Kín cả ngày';
-        if (slotsList) {
-          slotsList.innerHTML = `
-            <div class="cal-slot-item cal-slot-busy">
-              <div class="cal-slot-time">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                <span>Cả ngày</span>
-              </div>
-              <span class="cal-slot-tag">Đã kín lịch</span>
-            </div>`;
-        }
-        if (bookBtn) {
-          bookBtn.style.opacity = '0.7';
-          bookBtn.style.pointerEvents = 'all';
-          bookBtn.querySelector('span').textContent = 'LIÊN HỆ HỖ TRỢ XẾP LỊCH';
-          bookBtn.href = `https://m.me/thoriuoi17951035?text=${encodeURIComponent(`Chào DABBIT PHOTO! Mình thấy ngày ${dayOfWeek}, ${d}/${m}/${y} đã kín lịch cả ngày, studio tư vấn giúp mình ca chụp khác hoặc ngày gần đó được không ạ?`)}`;
-        }
-      } else {
-        // Có các khung giờ bận cụ thể
-        if (infoBadge) infoBadge.className = 'cal-info-badge cal-info-badge--busy';
-        if (infoStatus) infoStatus.textContent = 'Đã có lịch theo giờ';
-        if (infoDesc) infoDesc.textContent = 'Ngày này studio đã có lịch chụp ở các khung giờ bên dưới. Các khung giờ còn lại trong ngày vẫn nhận lịch bình thường nhé!';
-        if (slotsCount) slotsCount.textContent = `${events.length} ca đã kín`;
-
-        const slotsHtml = events.map(ev => `
-          <div class="cal-slot-item cal-slot-busy">
-            <div class="cal-slot-time">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-              <span>${ev.timeRange}</span>
-            </div>
-            <span class="cal-slot-tag">Đã kín lịch</span>
-          </div>
-        `).join('');
-
-        if (slotsList) {
-          slotsList.innerHTML = slotsHtml + `
-            <p class="cal-slots-hint">✨ Các khung giờ còn lại trong ngày vẫn nhận lịch bình thường!</p>`;
-        }
-
-        if (bookBtn) {
-          bookBtn.style.opacity = '1';
-          bookBtn.style.pointerEvents = 'all';
-          bookBtn.querySelector('span').textContent = 'ĐẶT LỊCH GIỜ CÒN LẠI';
-          const busyTimes = events.map(e => e.timeRange).join(', ');
-          bookBtn.href = `https://m.me/thoriuoi17951035?text=${encodeURIComponent(`Chào DABBIT PHOTO! Mình muốn đặt lịch chụp vào ${dayOfWeek}, ngày ${d}/${m}/${y} (trừ các ca bận: ${busyTimes}) ạ!`)}`;
-        }
-      }
     }
   }
 
