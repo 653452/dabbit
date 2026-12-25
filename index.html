@@ -13,6 +13,49 @@
 <body>
 
   <!-- ═══════════════════════════════════════
+       CHRISTMAS SEASONAL EFFECTS
+  ═══════════════════════════════════════ -->
+  <div class="xmas-intro" id="xmas-intro" aria-hidden="true">
+    <div class="xmas-intro-glow"></div>
+    <div class="xmas-intro-content">
+      <div class="xmas-intro-star">✦</div>
+      <p class="xmas-intro-kicker">MERRY CHRISTMAS · WINTER EDITION</p>
+      <h2 class="xmas-intro-brand">DABBIT PHOTO</h2>
+      <p class="xmas-intro-sub">Lưu giữ những khoảnh khắc ấm áp mùa lễ hội</p>
+      <div class="xmas-intro-line"><span></span></div>
+      <span class="xmas-intro-skip">Nhấn bất kỳ đâu để khám phá →</span>
+    </div>
+  </div>
+
+  <div class="xmas-lights" id="xmas-lights" aria-hidden="true">
+    <span class="xmas-bulb b-gold"></span>
+    <span class="xmas-bulb b-red"></span>
+    <span class="xmas-bulb b-warm"></span>
+    <span class="xmas-bulb b-green"></span>
+    <span class="xmas-bulb b-gold"></span>
+    <span class="xmas-bulb b-red"></span>
+    <span class="xmas-bulb b-warm"></span>
+    <span class="xmas-bulb b-green"></span>
+    <span class="xmas-bulb b-gold"></span>
+    <span class="xmas-bulb b-red"></span>
+    <span class="xmas-bulb b-warm"></span>
+    <span class="xmas-bulb b-green"></span>
+    <span class="xmas-bulb b-gold"></span>
+    <span class="xmas-bulb b-red"></span>
+    <span class="xmas-bulb b-warm"></span>
+    <span class="xmas-bulb b-green"></span>
+  </div>
+
+  <canvas class="xmas-snow-canvas" id="xmas-snow-canvas" aria-hidden="true"></canvas>
+  <div class="xmas-falling-layer" id="xmas-falling-layer" aria-hidden="true"></div>
+
+  <!-- Ông già Noel cưỡi tuần lộc bay ngang -->
+  <div class="xmas-sleigh" id="xmas-sleigh" aria-hidden="true">
+    <span class="xmas-sleigh-trail">✨❄️</span>
+    <span class="xmas-sleigh-emoji">🎅🛷🦌🦌</span>
+  </div>
+
+  <!-- ═══════════════════════════════════════
        SIDEBAR (Desktop)
   ═══════════════════════════════════════ -->
   <aside class="sidebar" id="sidebar" aria-label="Navigation sidebar">
@@ -175,6 +218,9 @@
         </button>
       </div>
 
+      <!-- Thanh chọn Thư mục con (Album của A, Album của B...) -->
+      <div class="album-subfolders-bar" id="album-subfolders-bar" style="display:none;" role="tablist" aria-label="Thư mục trong album"></div>
+
       <!-- PC Single Image Stage (dạng từng hình ảnh) -->
       <div class="album-pc-single-view" id="album-pc-single-view">
         <div class="album-pc-stage">
@@ -285,6 +331,10 @@
 
       <!-- Hero content -->
       <div class="hero-content">
+        <div class="xmas-hero-badge reveal" aria-label="Christmas Edition">
+          <span class="xmas-badge-dot">✦</span>
+          <span>MERRY CHRISTMAS · SEASON 2026</span>
+        </div>
         <p class="section-label hero-label reveal">DABBIT PHOTO</p>
         <h1 class="hero-title reveal">
           Stories<br>
@@ -523,12 +573,28 @@
             </h2>
           </div>
           <div class="portfolio-header-right">
-            <nav class="portfolio-filters" aria-label="Portfolio filters" role="navigation">
-              <button class="filter-btn active" data-filter="all" aria-pressed="true">Tất cả</button>
-              <button class="filter-btn" data-filter="couple" aria-pressed="false">Couple</button>
-              <button class="filter-btn" data-filter="tet" aria-pressed="false">Tết</button>
-              <button class="filter-btn" data-filter="ki-yeu" aria-pressed="false">Kỉ yếu</button>
-            </nav>
+            <div class="portfolio-filters" aria-label="Bộ lọc thư mục ảnh">
+              <div class="port-dropdown" id="port-dropdown">
+                <button
+                  type="button"
+                  class="port-dropdown-trigger"
+                  id="port-dropdown-trigger"
+                  aria-haspopup="listbox"
+                  aria-expanded="false"
+                >
+                  <span class="port-dropdown-label-prefix">Thư mục:</span>
+                  <span class="port-dropdown-current" id="port-dropdown-current">Tất cả</span>
+                  <svg class="port-dropdown-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                </button>
+                <div class="port-dropdown-menu" id="port-dropdown-menu" role="listbox" aria-label="Chọn thư mục ảnh">
+                  <button type="button" class="port-dropdown-item active" role="option" aria-selected="true" data-filter="all">
+                    <span class="port-dropdown-item-name">Tất cả</span>
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 

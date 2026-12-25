@@ -559,6 +559,195 @@
       box-shadow: 0 2px 6px rgba(0,0,0,0.5);
     }
 
+    /* ── Folders & Batch Selection ── */
+    .folder-section {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+    .folder-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .folder-section-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .folder-chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .folder-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface3);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--trans);
+      user-select: none;
+    }
+    .folder-chip:hover {
+      border-color: var(--accent2);
+      color: var(--text);
+    }
+    .folder-chip.active {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .folder-chip.is-hidden-folder {
+      opacity: 0.72;
+      border-style: dashed;
+    }
+    .folder-chip-count {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.08);
+      color: var(--text-muted);
+    }
+    .folder-chip.active .folder-chip-count {
+      background: var(--accent);
+      color: #0a0a0a;
+      font-weight: 700;
+    }
+    .folder-chip-album {
+      font-size: 9px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(232,213,183,0.12);
+      color: var(--accent2);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .folder-toolbar {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .folder-toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+    .folder-toolbar-left select {
+      width: auto;
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+    .folder-toolbar-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .batch-action-bar {
+      background: linear-gradient(135deg, rgba(232,213,183,0.12), rgba(24,24,24,0.98));
+      border: 1px solid var(--accent2);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 62px;
+      z-index: 40;
+      backdrop-filter: blur(8px);
+    }
+    .batch-action-bar.hidden { display: none; }
+    .batch-action-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .batch-action-controls select {
+      width: auto;
+      min-width: 190px;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+    .port-img-item.selectable { cursor: pointer; }
+    .port-img-item.selected {
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 0 2px rgba(232,213,183,0.28);
+    }
+    .port-select-check {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.85);
+      background: rgba(0,0,0,0.55);
+      color: #0a0a0a;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      z-index: 4;
+      pointer-events: none;
+    }
+    .port-img-item.selectable .port-select-check { display: flex; }
+    .port-img-item.selected .port-select-check {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .item-folder-badge {
+      position: absolute;
+      bottom: 46px;
+      left: 6px;
+      right: 6px;
+      background: rgba(0,0,0,0.72);
+      backdrop-filter: blur(4px);
+      color: #e8e8e8;
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+      z-index: 2;
+    }
+    @media (max-width: 430px) {
+      .folder-section { padding: 12px; }
+      .folder-chip { padding: 6px 10px; font-size: 11px; }
+      .batch-action-bar { top: 54px; padding: 10px 12px; }
+      .batch-action-controls select { width: 100%; }
+    }
+
     /* ═══════════════════════════════════════════
        FEATURED STORIES PANEL
     ═══════════════════════════════════════════ */
@@ -1142,50 +1331,56 @@
       <!-- ─── PORTFOLIO PANEL ─── -->
       <div class="adm-panel" id="panel-portfolio">
         <div class="card">
-          <div class="card-title">📷 Quản lý Portfolio & Ảnh bìa Album</div>
-          <div class="port-cat-tabs" id="port-cat-tabs">
-            <button class="port-tab active" data-cat="ki-yeu">Kỉ Yếu</button>
-            <button class="port-tab" data-cat="couple">Couple</button>
-            <button class="port-tab" data-cat="tet">Tết</button>
-          </div>
+          <div class="card-title">📷 Quản lý Thư mục & Ảnh</div>
 
-          <!-- Album Cover Section -->
-          <div class="album-cover-card" id="album-cover-card">
-            <div class="cover-thumb-wrap">
-              <span class="cover-badge-top">⭐ ẢNH BÌA ALBUM HIỆN TẠI</span>
-              <img id="current-cover-img" src="" alt="Album cover" />
+          <!-- Folder Management Section -->
+          <div class="folder-section" id="folder-section">
+            <div class="folder-section-header">
+              <div>
+                <div class="folder-section-title">📁 Danh sách Thư mục ảnh</div>
+                <div style="font-size:11px;color:var(--text-dim);margin-top:2px;">
+                  Tạo thư mục chứa ảnh — mỗi thư mục đang bật hiển thị sẽ xuất hiện trực tiếp trên trang chính thức.
+                </div>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" onclick="openFolderModal('create')">+ Tạo thư mục</button>
             </div>
-            <div class="cover-details">
-              <div class="cover-title-group">
-                <h4 id="cover-album-name">Album Kỉ Yếu</h4>
-                <p>Ảnh bìa hiển thị ở vị trí đầu tiên khi khách xem album này trên trang chủ.</p>
-              </div>
-              <div class="cover-actions">
-                <button class="btn btn-primary btn-sm" onclick="openImgModal('portfolio-cover', -1)">
-                  🖼️ Đổi ảnh bìa
-                </button>
-                <span style="font-size:11px;color:var(--text-dim);">
-                  💡 Hoặc nhấn <strong>"⭐ Làm bìa"</strong> ở ảnh bất kỳ bên dưới.
-                </span>
-              </div>
+            <div class="folder-chips" id="folder-chips">
+              <!-- Populated by JS -->
+            </div>
+            <div class="folder-toolbar" id="folder-toolbar" style="display:none;">
+              <!-- Populated by JS when a specific folder is selected -->
             </div>
           </div>
 
           <div class="section-sep">
             <div class="section-sep-line"></div>
-            <div class="section-sep-text" id="album-photos-label">Tất cả ảnh trong Album Kỉ Yếu</div>
+            <div class="section-sep-text" id="album-photos-label">Tất cả ảnh</div>
             <div class="section-sep-line"></div>
           </div>
 
-          <!-- Nút Tải ảnh nhanh -->
-          <div style="display:flex;gap:12px;margin-bottom:18px;flex-wrap:wrap;align-items:center;">
+          <!-- Nút Tải ảnh nhanh & Chọn nhiều -->
+          <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center;">
             <button class="custom-file-btn" onclick="openBatchUploadModal()"
-              style="flex:1;min-width:220px;background:var(--accent-dim);border:1px solid var(--accent);color:var(--accent);padding:11px 16px;min-height:48px;">
+              style="flex:1;min-width:200px;background:var(--accent-dim);border:1px solid var(--accent);color:var(--accent);padding:11px 16px;min-height:46px;">
               <span>📱 Tải ảnh lên (1 hoặc nhiều ảnh)</span>
             </button>
-            <button class="btn btn-outline btn-sm" onclick="openImgModal('portfolio-add', -1)" style="padding:11px 16px;">
-              🔗 Nhập link ảnh
+            <button class="btn btn-outline btn-sm" id="toggle-select-btn" onclick="toggleSelectionMode()" style="padding:11px 14px;">
+              ☑️ Chọn nhiều ảnh
             </button>
+          </div>
+
+          <!-- Thanh thao tác hàng loạt khi bật Chọn nhiều -->
+          <div class="batch-action-bar hidden" id="batch-action-bar">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <span style="font-size:12px;font-weight:700;color:var(--accent);" id="batch-selected-count">Đã chọn 0 ảnh</span>
+              <button class="btn btn-outline btn-sm" onclick="selectAllVisiblePhotos()">Chọn tất cả</button>
+              <button class="btn btn-outline btn-sm" onclick="clearPhotoSelection(true)">Bỏ chọn</button>
+            </div>
+            <div class="batch-action-controls">
+              <select id="batch-move-folder-select" title="Chọn thư mục đích"></select>
+              <button class="btn btn-primary btn-sm" onclick="moveSelectedPhotos()">📁 Chuyển vào thư mục</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteSelectedPhotos()">🗑 Xóa đã chọn</button>
+            </div>
           </div>
 
           <div class="port-images-grid" id="port-images-grid">
@@ -1213,7 +1408,11 @@
 
           <!-- KỶ YẾU -->
           <div class="card" style="margin-bottom:0;">
-            <div class="card-title">🎓 Gói Kỷ Yếu</div>
+            <div class="card-title">🎓 Gói dịch vụ 1</div>
+            <div class="form-group">
+              <label>Tên dịch vụ</label>
+              <input type="text" id="ky-name" value="Kỷ yếu" />
+            </div>
             <div class="form-group">
               <label>Tagline</label>
               <input type="text" id="ky-tagline" value="Chỉnh 15 ảnh/người · Nhận full file" />
@@ -1240,7 +1439,11 @@
 
           <!-- TẾT -->
           <div class="card" style="margin-bottom:0;">
-            <div class="card-title">🌸 Gói Tết</div>
+            <div class="card-title">🌸 Gói dịch vụ 2</div>
+            <div class="form-group">
+              <label>Tên dịch vụ</label>
+              <input type="text" id="tet-name" value="Tết" />
+            </div>
             <div class="form-group">
               <label>Tagline</label>
               <input type="text" id="tet-tagline" value="90 phút chụp · 5 ảnh" />
@@ -1402,11 +1605,12 @@
       <div id="modal-compress-info" style="display:none;font-size:11px;text-align:center;margin-top:6px;"></div>
     </div>
 
-    <div class="or-divider">hoặc nhập đường dẫn ảnh</div>
-
-    <div class="form-group">
-      <label>Đường dẫn file</label>
-      <input type="text" id="modal-path-input" placeholder="Dán link hoặc đường dẫn ảnh vào đây..." />
+    <div class="form-group" id="modal-folder-group" style="display:none;">
+      <label>📁 Lưu vào Thư mục</label>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <select id="modal-folder-select" style="flex:1;"></select>
+        <button type="button" class="btn btn-outline btn-sm" onclick="quickCreateFolderForSelect('modal-folder-select')">+ Mới</button>
+      </div>
     </div>
 
     <div class="img-preview-box" id="modal-preview-box" style="height:200px;margin-bottom:14px;">
@@ -1428,12 +1632,20 @@
   <div class="modal-box">
     <!-- Header -->
     <div class="batch-modal-header">
-      <h3>📸 Tải ảnh lên Album <span id="batch-modal-album-name">Kỉ Yếu</span></h3>
+      <h3>📸 Tải ảnh lên Thư mục</h3>
       <button class="modal-close" style="position:static;font-size:20px;color:var(--text-dim);" onclick="closeBatchUploadModal()">✕</button>
     </div>
 
     <!-- Body -->
     <div class="batch-modal-body">
+      <div class="form-group" style="margin-bottom:14px;">
+        <label>📁 Lưu vào Thư mục</label>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <select id="batch-folder-select" style="flex:1;"></select>
+          <button type="button" class="btn btn-outline btn-sm" onclick="quickCreateFolderForSelect('batch-folder-select')">+ Tạo mới</button>
+        </div>
+      </div>
+
       <!-- Drop zone / Tap to select -->
       <div class="batch-dropzone" id="batch-dropzone" onclick="document.getElementById('batch-file-input').click()">
         <div class="batch-dropzone-icon">📷</div>
@@ -1469,9 +1681,57 @@
         <button class="btn btn-outline btn-sm" onclick="clearBatchStaged()" id="batch-clear-btn" style="display:none;">🗑 Xóa tất cả</button>
         <button class="btn btn-outline" onclick="closeBatchUploadModal()">Hủy</button>
         <button class="btn btn-primary" id="batch-confirm-btn" onclick="confirmBatchUpload()" disabled>
-          ✅ Thêm vào Album
+          ✅ Thêm vào Thư mục
         </button>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     FOLDER CREATE / EDIT MODAL
+═══════════════════════════════════════ -->
+<div class="modal-overlay" id="folder-modal" style="z-index:600;">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeFolderModal()">✕</button>
+    <h3 id="folder-modal-title">📁 Tạo thư mục mới</h3>
+    <div class="form-group">
+      <label>Tên thư mục</label>
+      <input type="text" id="folder-name-input" placeholder="Ví dụ: Album của A, Áo dài trắng, Đồ uống Dệt..." />
+    </div>
+    <div class="form-group" style="display:flex;align-items:center;gap:10px;margin-top:8px;">
+      <input type="checkbox" id="folder-visible-check" checked style="width:18px;height:18px;accent-color:var(--accent);" />
+      <label for="folder-visible-check" style="margin:0;text-transform:none;letter-spacing:0;font-size:13px;color:var(--text);">
+        Hiển thị ảnh trong thư mục này lên trang chủ
+      </label>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px;">
+      <button class="btn btn-outline" onclick="closeFolderModal()">Hủy</button>
+      <button class="btn btn-primary" onclick="saveFolderModal()">💾 Lưu thư mục</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     MOVE PHOTO(S) TO FOLDER MODAL
+═══════════════════════════════════════ -->
+<div class="modal-overlay" id="move-modal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeMoveModal()">✕</button>
+    <h3 id="move-modal-title">📁 Chuyển ảnh vào Thư mục</h3>
+    <p id="move-modal-desc" style="font-size:12px;color:var(--text-muted);margin-bottom:16px;">
+      Chọn thư mục đích cho ảnh đã chọn.
+    </p>
+    <div class="form-group">
+      <label>Thư mục đích</label>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <select id="move-target-select" style="flex:1;"></select>
+        <button type="button" class="btn btn-outline btn-sm" onclick="quickCreateFolderForSelect('move-target-select')">+ Mới</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px;">
+      <button class="btn btn-outline" onclick="closeMoveModal()">Hủy</button>
+      <button class="btn btn-primary" onclick="confirmMoveModal()">✅ Chuyển ngay</button>
     </div>
   </div>
 </div>
@@ -1563,6 +1823,7 @@ const DEFAULT_DATA = {
   ],
   pricing: {
     ky: {
+      name: 'Kỷ yếu',
       tagline: 'Chỉnh 15 ảnh/người · Nhận full file',
       packages: [
         { label: '1 người · 1 ngày', price: '1.800.000đ' },
@@ -1574,6 +1835,7 @@ const DEFAULT_DATA = {
       note: '* Chưa bao gồm phí đi lại.\n* Bill từ 2 triệu → miễn phí di chuyển.'
     },
     tet: {
+      name: 'Tết',
       tagline: '90 phút chụp · 5 ảnh',
       packages: [
         { label: 'Chụp đơn', price: '599.000đ' },
@@ -1603,6 +1865,12 @@ const DEFAULT_DATA = {
 /* ─── APP STATE ─── */
 let adminData = {};
 let currentPortCat = 'ki-yeu';
+let currentFolderId = 'all';
+let selectionMode = false;
+let selectedPhotoKeys = new Set(); // format: `${folderId}:::${imgIdx}`
+let folderModalEditId = null;
+let quickCreateTargetSelectId = null;
+let movePendingItems = []; // array of { folderId, imgIdx }
 let modalCallback = null;
 let modalCurrentSrc = '';
 
@@ -1837,20 +2105,35 @@ document.addEventListener('click', function(e) {
 ═══════════════════════════════════════════ */
 const IDB_NAME = 'DabbitDB';
 const IDB_STORE = 'app_data';
+const IDB_VERSION = 2;
 
-function openDabbitIDB() {
+function openDabbitIDB(version = IDB_VERSION) {
   return new Promise((resolve) => {
     if (!window.indexedDB) return resolve(null);
     try {
-      const req = indexedDB.open(IDB_NAME, 1);
+      const req = indexedDB.open(IDB_NAME, version);
       req.onupgradeneeded = (e) => {
         const db = e.target.result;
         if (!db.objectStoreNames.contains(IDB_STORE)) {
           db.createObjectStore(IDB_STORE);
         }
       };
-      req.onsuccess = () => resolve(req.result);
+      req.onsuccess = () => {
+        const db = req.result;
+        db.onversionchange = () => db.close();
+        // Nếu DB đã được tạo trước đó ở version cũ mà thiếu objectStore, nâng version để tạo lại
+        if (!db.objectStoreNames.contains(IDB_STORE)) {
+          const nextVer = db.version + 1;
+          db.close();
+          if (nextVer <= IDB_VERSION + 5) {
+            return resolve(openDabbitIDB(nextVer));
+          }
+          return resolve(null);
+        }
+        resolve(db);
+      };
       req.onerror = () => resolve(null);
+      req.onblocked = () => resolve(null);
     } catch (_) {
       resolve(null);
     }
@@ -1860,12 +2143,17 @@ function openDabbitIDB() {
 async function saveToIDB(key, val) {
   try {
     const db = await openDabbitIDB();
-    if (!db) return false;
-    return new Promise((resolve) => {
-      const tx = db.transaction(IDB_STORE, 'readwrite');
-      tx.objectStore(IDB_STORE).put(val, key);
-      tx.oncomplete = () => resolve(true);
-      tx.onerror = () => resolve(false);
+    if (!db || !db.objectStoreNames.contains(IDB_STORE)) return false;
+    return await new Promise((resolve) => {
+      try {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(val, key);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+        tx.onabort = () => resolve(false);
+      } catch (_) {
+        resolve(false);
+      }
     });
   } catch (_) {
     return false;
@@ -1875,12 +2163,16 @@ async function saveToIDB(key, val) {
 async function getFromIDB(key) {
   try {
     const db = await openDabbitIDB();
-    if (!db) return null;
-    return new Promise((resolve) => {
-      const tx = db.transaction(IDB_STORE, 'readonly');
-      const req = tx.objectStore(IDB_STORE).get(key);
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => resolve(null);
+    if (!db || !db.objectStoreNames.contains(IDB_STORE)) return null;
+    return await new Promise((resolve) => {
+      try {
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const req = tx.objectStore(IDB_STORE).get(key);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      } catch (_) {
+        resolve(null);
+      }
     });
   } catch (_) {
     return null;
@@ -1898,6 +2190,8 @@ async function loadAdminData() {
       const cloudData = await res.json();
       if (cloudData && typeof cloudData === 'object' && cloudData.version >= 2) {
         adminData = deepMerge(JSON.parse(JSON.stringify(DEFAULT_DATA)), cloudData);
+        ensurePortfolioFolders();
+        syncPortfolioFromFolders();
         await saveToIDB(STORAGE_KEY, adminData);
         const dataStr = JSON.stringify(adminData);
         if (dataStr.length < 3.5 * 1024 * 1024) {
@@ -1919,6 +2213,8 @@ async function loadAdminData() {
     const idbData = await getFromIDB(STORAGE_KEY);
     if (idbData && typeof idbData === 'object' && idbData.version >= 2) {
       adminData = deepMerge(JSON.parse(JSON.stringify(DEFAULT_DATA)), idbData);
+      ensurePortfolioFolders();
+      syncPortfolioFromFolders();
       renderAll();
       updateDashboard();
       return;
@@ -1943,6 +2239,8 @@ async function loadAdminData() {
   } else {
     adminData = JSON.parse(JSON.stringify(DEFAULT_DATA));
   }
+  ensurePortfolioFolders();
+  syncPortfolioFromFolders();
   renderAll();
   updateDashboard();
 }
@@ -2105,19 +2403,19 @@ async function optimizeAllStoredImages() {
     }
   }
 
-  // 2. Portfolio
-  if (adminData.portfolio) {
-    for (const cat of Object.keys(adminData.portfolio)) {
-      if (Array.isArray(adminData.portfolio[cat])) {
-        for (let i = 0; i < adminData.portfolio[cat].length; i++) {
-          if (adminData.portfolio[cat][i] && adminData.portfolio[cat][i].startsWith('data:image/')) {
-            adminData.portfolio[cat][i] = await compressDataUrl(adminData.portfolio[cat][i], 1200, 0.75, 95);
-            count++;
-          }
+  // 2. Portfolio Folders (và đồng bộ lại portfolio)
+  ensurePortfolioFolders();
+  for (const folder of adminData.portfolioFolders) {
+    if (Array.isArray(folder.images)) {
+      for (let i = 0; i < folder.images.length; i++) {
+        if (folder.images[i] && folder.images[i].startsWith('data:image/')) {
+          folder.images[i] = await compressDataUrl(folder.images[i], 1200, 0.75, 95);
+          count++;
         }
       }
     }
   }
+  syncPortfolioFromFolders();
 
   // 3. Featured
   if (Array.isArray(adminData.featured)) {
@@ -2136,6 +2434,9 @@ async function optimizeAllStoredImages() {
 }
 
 async function safeSaveData(successMsg = '💾 Đã lưu thay đổi!') {
+  ensurePortfolioFolders();
+  syncPortfolioFromFolders();
+
   // 1. Luôn lưu an toàn vào IndexedDB (không giới hạn 5MB như localStorage)
   await saveToIDB(STORAGE_KEY, adminData);
 
@@ -2191,7 +2492,7 @@ async function cleanOldLocalStorageCache() {
 
 function saveAllData() {
   collectAllForms();
-  safeSaveData('✅ Đã lưu tất cả thay đổi vào localStorage!');
+  safeSaveData('✅ Đã lưu tất cả thay đổi!');
 }
 
 function collectAllForms() {
@@ -2206,6 +2507,10 @@ function resetToDefaults() {
   if (!confirm('⚠️ Reset tất cả về mặc định? Mọi thay đổi sẽ mất!')) return;
   localStorage.removeItem(STORAGE_KEY);
   adminData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+  currentFolderId = 'all';
+  clearPhotoSelection();
+  ensurePortfolioFolders();
+  syncPortfolioFromFolders();
   renderAll();
   showToast('↺ Đã reset về mặc định', 'warning');
   updateDashboard();
@@ -2229,6 +2534,10 @@ function importData(event) {
     try {
       const data = JSON.parse(e.target.result);
       adminData = deepMerge(JSON.parse(JSON.stringify(DEFAULT_DATA)), data);
+      currentFolderId = 'all';
+      clearPhotoSelection();
+      ensurePortfolioFolders();
+      syncPortfolioFromFolders();
       renderAll();
       showToast('📥 Đã nhập dữ liệu thành công!');
     } catch(err) {
@@ -2351,70 +2660,222 @@ function resetHero() {
 }
 
 /* ═══════════════════════════════════════════
-   PORTFOLIO & ALBUM COVER
+   PORTFOLIO & FOLDERS
 ═══════════════════════════════════════════ */
-function getCatName(cat) {
-  const map = { 'ki-yeu': 'Kỉ Yếu', 'couple': 'Couple', 'tet': 'Tết' };
-  return map[cat] || cat;
+function cleanFolderName(name) {
+  return String(name || '').replace(/\s*\(chung\)\s*$/i, '').trim() || 'Thư mục mới';
 }
 
-function getCoverForCat(cat) {
-  if (adminData.portfolioCovers && adminData.portfolioCovers[cat]) {
-    return adminData.portfolioCovers[cat];
+function ensurePortfolioFolders() {
+  if (!adminData.portfolio) adminData.portfolio = {};
+  if (!Array.isArray(adminData.portfolioFolders) || adminData.portfolioFolders.length === 0) {
+    adminData.portfolioFolders = [
+      {
+        id: 'folder-ki-yeu',
+        name: 'Kỉ Yếu',
+        album: 'ki-yeu',
+        visible: true,
+        images: Array.isArray(adminData.portfolio['ki-yeu']) ? [...adminData.portfolio['ki-yeu']] : []
+      },
+      {
+        id: 'folder-couple',
+        name: 'Couple',
+        album: 'couple',
+        visible: true,
+        images: Array.isArray(adminData.portfolio['couple']) ? [...adminData.portfolio['couple']] : []
+      },
+      {
+        id: 'folder-tet',
+        name: 'Tết',
+        album: 'tet',
+        visible: true,
+        images: Array.isArray(adminData.portfolio['tet']) ? [...adminData.portfolio['tet']] : []
+      }
+    ];
+  } else {
+    adminData.portfolioFolders = adminData.portfolioFolders.map((f, idx) => ({
+      id: f.id || ('folder-' + Date.now() + '-' + idx),
+      name: cleanFolderName(f.name),
+      album: f.album || 'general',
+      visible: f.visible !== false,
+      images: Array.isArray(f.images) ? f.images : []
+    }));
   }
-  const images = (adminData.portfolio && adminData.portfolio[cat]) || [];
-  return images[0] || (DEFAULT_DATA.portfolioCovers && DEFAULT_DATA.portfolioCovers[cat]) || '';
 }
 
-function setupPortfolioTabs() {
-  document.querySelectorAll('.port-tab').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.port-tab').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      currentPortCat = btn.dataset.cat;
-      renderPortfolio();
+function syncPortfolioFromFolders() {
+  ensurePortfolioFolders();
+  const nextPortfolio = { 'ki-yeu': [], 'couple': [], 'tet': [] };
+
+  adminData.portfolioFolders.forEach(folder => {
+    if (folder.visible === false) return;
+    if (!['ki-yeu', 'couple', 'tet'].includes(folder.album)) return;
+    (folder.images || []).forEach(src => {
+      if (src && !nextPortfolio[folder.album].includes(src)) {
+        nextPortfolio[folder.album].push(src);
+      }
     });
+  });
+
+  adminData.portfolio = nextPortfolio;
+
+  if (!adminData.portfolioCovers) adminData.portfolioCovers = {};
+  ['ki-yeu', 'couple', 'tet'].forEach(cat => {
+    const cover = adminData.portfolioCovers[cat];
+    if (cover && !nextPortfolio[cat].includes(cover)) {
+      adminData.portfolioCovers[cat] = nextPortfolio[cat][0] || '';
+    } else if (!cover && nextPortfolio[cat].length > 0) {
+      adminData.portfolioCovers[cat] = nextPortfolio[cat][0];
+    }
   });
 }
 
-function renderPortfolio() {
-  const catName = getCatName(currentPortCat);
-  const currentCover = getCoverForCat(currentPortCat);
+function getFolderById(id) {
+  ensurePortfolioFolders();
+  return adminData.portfolioFolders.find(f => f.id === id) || null;
+}
 
-  // 1. Cập nhật thẻ Ảnh bìa Album hiện tại
-  const coverImg = document.getElementById('current-cover-img');
-  if (coverImg) {
-    coverImg.src = currentCover;
-    coverImg.style.display = currentCover ? '' : 'none';
+function getFilteredFolders() {
+  ensurePortfolioFolders();
+  return adminData.portfolioFolders;
+}
+
+function getDefaultTargetFolderId() {
+  ensurePortfolioFolders();
+  if (currentFolderId && currentFolderId !== 'all') {
+    const activeF = getFolderById(currentFolderId);
+    if (activeF) return activeF.id;
   }
-  const coverTitle = document.getElementById('cover-album-name');
-  if (coverTitle) coverTitle.textContent = `⭐ Ảnh bìa Album: ${catName}`;
-  const photosLabel = document.getElementById('album-photos-label');
-  if (photosLabel) photosLabel.textContent = `Tất cả ảnh trong Album ${catName}`;
+  return adminData.portfolioFolders[0] ? adminData.portfolioFolders[0].id : '';
+}
 
-  // 2. Render danh sách ảnh trong album
+function populateFolderSelect(selectEl, selectedId) {
+  if (!selectEl) return;
+  ensurePortfolioFolders();
+  const targetId = selectedId || getDefaultTargetFolderId();
+  selectEl.innerHTML = adminData.portfolioFolders.map(f => {
+    const hiddenTag = f.visible === false ? ' [Đang ẩn]' : '';
+    return `<option value="${escHtml(f.id)}" ${f.id === targetId ? 'selected' : ''}>📁 ${escHtml(f.name)}${hiddenTag} — ${f.images.length} ảnh</option>`;
+  }).join('');
+}
+
+function setupPortfolioTabs() {
+  // Đã chuyển sang quản lý thuần theo Thư mục
+}
+
+function selectFolderFilter(folderId) {
+  currentFolderId = folderId || 'all';
+  clearPhotoSelection();
+  renderPortfolio();
+}
+
+function renderPortfolio() {
+  ensurePortfolioFolders();
+  syncPortfolioFromFolders();
+
+  const matchingFolders = getFilteredFolders();
+  if (currentFolderId !== 'all' && !matchingFolders.some(f => f.id === currentFolderId)) {
+    currentFolderId = 'all';
+  }
+
+  const totalMatchingPhotos = matchingFolders.reduce((sum, f) => sum + (f.images ? f.images.length : 0), 0);
+  const chipsEl = document.getElementById('folder-chips');
+  if (chipsEl) {
+    let chipsHtml = `
+      <button type="button" class="folder-chip ${currentFolderId === 'all' ? 'active' : ''}" onclick="selectFolderFilter('all')">
+        <span>📂 Tất cả thư mục</span>
+        <span class="folder-chip-count">${totalMatchingPhotos}</span>
+      </button>
+    `;
+    matchingFolders.forEach(folder => {
+      const isHidden = (folder.visible === false);
+      const hideIcon = isHidden ? '🙈 ' : '';
+      chipsHtml += `
+        <button type="button" class="folder-chip ${currentFolderId === folder.id ? 'active' : ''} ${isHidden ? 'is-hidden-folder' : ''}"
+          onclick="selectFolderFilter('${escHtml(folder.id)}')">
+          <span>${hideIcon}📁 ${escHtml(folder.name)}</span>
+          <span class="folder-chip-count">${folder.images.length}</span>
+        </button>
+      `;
+    });
+    chipsEl.innerHTML = chipsHtml;
+  }
+
+  // Render thanh tùy chỉnh Thư mục đang chọn
+  const toolbarEl = document.getElementById('folder-toolbar');
+  const activeFolder = currentFolderId !== 'all' ? getFolderById(currentFolderId) : null;
+  if (toolbarEl) {
+    if (activeFolder) {
+      toolbarEl.style.display = 'flex';
+      const isVis = activeFolder.visible !== false;
+      toolbarEl.innerHTML = `
+        <div class="folder-toolbar-left">
+          <span style="color:var(--accent);font-weight:700;">📁 ${escHtml(activeFolder.name)}</span>
+          <span style="color:var(--text-dim);">(${activeFolder.images.length} ảnh)</span>
+        </div>
+        <div class="folder-toolbar-actions">
+          <button type="button" class="btn btn-outline btn-sm" onclick="toggleActiveFolderVisible()">
+            ${isVis ? '👁️ Đang hiện trên web' : '🙈 Đang ẩn khỏi web'}
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="openFolderModal('edit', '${escHtml(activeFolder.id)}')">✏️ Sửa tên</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="deleteActiveFolder()">🗑 Xóa thư mục</button>
+        </div>
+      `;
+    } else {
+      toolbarEl.style.display = 'none';
+      toolbarEl.innerHTML = '';
+    }
+  }
+
+  // Tiêu đề lưới ảnh
+  const photosLabel = document.getElementById('album-photos-label');
+  if (photosLabel) {
+    if (activeFolder) {
+      photosLabel.textContent = `Ảnh trong thư mục "${activeFolder.name}" (${activeFolder.images.length})`;
+    } else {
+      photosLabel.textContent = `Tất cả ảnh trong mọi thư mục (${totalMatchingPhotos})`;
+    }
+  }
+
+  // Cập nhật thanh Chọn nhiều
+  updateBatchActionBar();
+
+  // Render danh sách ảnh
   const grid = document.getElementById('port-images-grid');
   grid.innerHTML = '';
-  const images = (adminData.portfolio && adminData.portfolio[currentPortCat]) || [];
 
-  images.forEach((src, idx) => {
-    const isCover = (src === currentCover);
-    const item = document.createElement('div');
-    item.className = `port-img-item ${isCover ? 'is-cover-item' : ''}`;
-    item.dataset.idx = idx;
-    item.innerHTML = `
-      ${isCover ? '<span class="item-cover-badge">⭐ ẢNH BÌA</span>' : ''}
-      <img class="port-img-thumb" src="${src}" alt="${catName} ${idx+1}" onerror="this.src='';this.style.background='#1e1e1e'" />
-      <div class="port-img-actions">
-        ${isCover
-          ? '<span class="badge badge-accent" style="font-size:10px;padding:4px 8px;">⭐ Đang làm bìa</span>'
-          : `<button class="btn btn-outline btn-sm" onclick="setAsCover(${idx})" title="Chọn ảnh này làm ảnh bìa cho album">⭐ Làm bìa</button>`
-        }
-        <button class="btn btn-outline btn-sm btn-icon" onclick="openImgModal('portfolio', ${idx})" title="Thay ảnh">✏️</button>
-        <button class="btn btn-danger btn-sm btn-icon" onclick="deletePortfolioImg(${idx})" title="Xóa">✕</button>
-      </div>
-    `;
-    grid.appendChild(item);
+  const visibleFolders = activeFolder ? [activeFolder] : matchingFolders;
+
+  visibleFolders.forEach(folder => {
+    (folder.images || []).forEach((src, imgIdx) => {
+      const key = `${folder.id}:::${imgIdx}`;
+      const isSelected = selectedPhotoKeys.has(key);
+
+      const item = document.createElement('div');
+      item.className = `port-img-item ${selectionMode ? 'selectable' : ''} ${isSelected ? 'selected' : ''}`;
+      item.dataset.folderId = folder.id;
+      item.dataset.imgIdx = imgIdx;
+
+      if (selectionMode) {
+        item.onclick = (e) => {
+          if (e.target.closest('button')) return;
+          togglePhotoSelect(folder.id, imgIdx);
+        };
+      }
+
+      const showFolderBadge = (!activeFolder);
+      item.innerHTML = `
+        <div class="port-select-check">${isSelected ? '✓' : ''}</div>
+        <img class="port-img-thumb" src="${src}" alt="${escHtml(folder.name)} ${imgIdx + 1}" onerror="this.src='';this.style.background='#1e1e1e'" />
+        ${showFolderBadge ? `<div class="item-folder-badge">📁 ${escHtml(folder.name)}</div>` : ''}
+        <div class="port-img-actions">
+          <button class="btn btn-outline btn-sm btn-icon" onclick="openMoveModalForOne('${escHtml(folder.id)}', ${imgIdx})" title="Chuyển sang thư mục khác">📁</button>
+          <button class="btn btn-outline btn-sm btn-icon" onclick="openImgModal('portfolio', { folderId: '${escHtml(folder.id)}', imgIdx: ${imgIdx} })" title="Thay ảnh">✏️</button>
+          <button class="btn btn-danger btn-sm btn-icon" onclick="deletePortfolioImgFromFolder('${escHtml(folder.id)}', ${imgIdx})" title="Xóa">✕</button>
+        </div>
+      `;
+      grid.appendChild(item);
+    });
   });
 
   // Nút thêm ảnh mới
@@ -2425,77 +2886,344 @@ function renderPortfolio() {
   grid.appendChild(addBtn);
 }
 
-function setAsCover(idx) {
-  const images = (adminData.portfolio && adminData.portfolio[currentPortCat]) || [];
-  if (!images[idx]) return;
-  const chosenSrc = images[idx];
-
-  if (!adminData.portfolioCovers) adminData.portfolioCovers = {};
-  adminData.portfolioCovers[currentPortCat] = chosenSrc;
-
-  renderPortfolio();
-  safeSaveData(`⭐ Đã đặt ảnh bìa cho Album ${getCatName(currentPortCat)}!`);
-}
-
-function deletePortfolioImg(idx) {
-  const images = (adminData.portfolio && adminData.portfolio[currentPortCat]) || [];
-  const deletedSrc = images[idx];
-  if (!confirm('Xóa ảnh này khỏi album?')) return;
-
-  images.splice(idx, 1);
-
-  // Nếu ảnh vừa xóa đang là ảnh bìa, chuyển bìa về ảnh đầu tiên còn lại
-  if (adminData.portfolioCovers && adminData.portfolioCovers[currentPortCat] === deletedSrc) {
-    adminData.portfolioCovers[currentPortCat] = images[0] || '';
-  }
-
+/* ── Selection & Batch Move ── */
+function toggleSelectionMode() {
+  selectionMode = !selectionMode;
+  if (!selectionMode) selectedPhotoKeys.clear();
   renderPortfolio();
 }
 
-function collectPortfolioForm() {
-  // Portfolio và portfolioCovers được quản lý trực tiếp qua adminData
+function clearPhotoSelection(keepMode = false) {
+  selectedPhotoKeys.clear();
+  if (!keepMode) {
+    selectionMode = false;
+  }
+  if (document.getElementById('port-images-grid')) {
+    renderPortfolio();
+  } else {
+    updateBatchActionBar();
+  }
 }
 
-async function handleBatchPortfolioUpload(event) {
-  const files = Array.from(event.target.files || []);
-  if (!files.length) return;
+function togglePhotoSelect(folderId, imgIdx) {
+  const key = `${folderId}:::${imgIdx}`;
+  if (selectedPhotoKeys.has(key)) {
+    selectedPhotoKeys.delete(key);
+  } else {
+    selectedPhotoKeys.add(key);
+  }
+  renderPortfolio();
+}
 
-  if (!adminData.portfolio[currentPortCat]) {
-    adminData.portfolio[currentPortCat] = [];
+function selectAllVisiblePhotos() {
+  const matchingFolders = getFilteredFolders();
+  const activeFolder = currentFolderId !== 'all' ? getFolderById(currentFolderId) : null;
+  const visibleFolders = activeFolder ? [activeFolder] : matchingFolders;
+  visibleFolders.forEach(folder => {
+    (folder.images || []).forEach((_, imgIdx) => {
+      selectedPhotoKeys.add(`${folder.id}:::${imgIdx}`);
+    });
+  });
+  renderPortfolio();
+}
+
+function updateBatchActionBar() {
+  const btn = document.getElementById('toggle-select-btn');
+  const bar = document.getElementById('batch-action-bar');
+  const countEl = document.getElementById('batch-selected-count');
+  const selectEl = document.getElementById('batch-move-folder-select');
+
+  if (btn) {
+    btn.classList.toggle('btn-primary', selectionMode);
+    btn.classList.toggle('btn-outline', !selectionMode);
+    btn.textContent = selectionMode ? '✖ Thoát chọn nhiều' : '☑️ Chọn nhiều ảnh';
+  }
+  if (bar) {
+    bar.classList.toggle('hidden', !selectionMode);
+  }
+  if (countEl) {
+    countEl.textContent = `Đã chọn ${selectedPhotoKeys.size} ảnh`;
+  }
+  if (selectEl && selectionMode) {
+    const prevVal = selectEl.value;
+    populateFolderSelect(selectEl, prevVal);
+  }
+}
+
+function getSelectedItemsList() {
+  const items = [];
+  selectedPhotoKeys.forEach(key => {
+    const sepIdx = key.lastIndexOf(':::');
+    if (sepIdx === -1) return;
+    const folderId = key.slice(0, sepIdx);
+    const imgIdx = parseInt(key.slice(sepIdx + 3), 10);
+    if (!isNaN(imgIdx)) items.push({ folderId, imgIdx });
+  });
+  return items;
+}
+
+function moveItemsToFolder(items, targetFolderId) {
+  const targetFolder = getFolderById(targetFolderId);
+  if (!targetFolder || !items.length) return 0;
+
+  // Group by source folder
+  const byFolder = {};
+  const orderedSrcs = [];
+
+  items.forEach(({ folderId, imgIdx }) => {
+    if (folderId === targetFolderId) return; // already in target
+    const srcFolder = getFolderById(folderId);
+    if (!srcFolder || !srcFolder.images || srcFolder.images[imgIdx] === undefined) return;
+    orderedSrcs.push(srcFolder.images[imgIdx]);
+    if (!byFolder[folderId]) byFolder[folderId] = [];
+    byFolder[folderId].push(imgIdx);
+  });
+
+  if (!orderedSrcs.length) return 0;
+
+  // Splice descending per folder to avoid index shift
+  Object.keys(byFolder).forEach(fId => {
+    const srcFolder = getFolderById(fId);
+    const idxs = byFolder[fId].sort((a, b) => b - a);
+    idxs.forEach(i => srcFolder.images.splice(i, 1));
+  });
+
+  orderedSrcs.forEach(src => targetFolder.images.push(src));
+  syncPortfolioFromFolders();
+  return orderedSrcs.length;
+}
+
+function moveSelectedPhotos() {
+  const items = getSelectedItemsList();
+  if (!items.length) {
+    showToast('⚠️ Hãy chọn ít nhất 1 ảnh để chuyển.', 'warning');
+    return;
+  }
+  const selectEl = document.getElementById('batch-move-folder-select');
+  const targetId = selectEl ? selectEl.value : '';
+  const targetFolder = getFolderById(targetId);
+  if (!targetFolder) return;
+
+  const movedCount = moveItemsToFolder(items, targetId);
+  selectedPhotoKeys.clear();
+  selectionMode = false;
+  renderPortfolio();
+
+  if (movedCount > 0) {
+    safeSaveData(`📁 Đã chuyển ${movedCount} ảnh vào thư mục "${targetFolder.name}"!`);
+  } else {
+    showToast('ℹ️ Các ảnh đã ở sẵn trong thư mục này rồi.', 'warning');
+  }
+}
+
+function deleteSelectedPhotos() {
+  const items = getSelectedItemsList();
+  if (!items.length) {
+    showToast('⚠️ Hãy chọn ít nhất 1 ảnh để xóa.', 'warning');
+    return;
+  }
+  if (!confirm(`Xóa ${items.length} ảnh đã chọn?`)) return;
+
+  const byFolder = {};
+  items.forEach(({ folderId, imgIdx }) => {
+    if (!byFolder[folderId]) byFolder[folderId] = [];
+    byFolder[folderId].push(imgIdx);
+  });
+
+  Object.keys(byFolder).forEach(fId => {
+    const folder = getFolderById(fId);
+    if (!folder) return;
+    byFolder[fId].sort((a, b) => b - a).forEach(i => folder.images.splice(i, 1));
+  });
+
+  selectedPhotoKeys.clear();
+  selectionMode = false;
+  syncPortfolioFromFolders();
+  renderPortfolio();
+  safeSaveData(`🗑️ Đã xóa ${items.length} ảnh đã chọn!`);
+}
+
+/* ── Single & Modal Move ── */
+function openMoveModalForOne(folderId, imgIdx) {
+  movePendingItems = [{ folderId, imgIdx }];
+  document.getElementById('move-modal-title').textContent = '📁 Chuyển ảnh vào Thư mục';
+  document.getElementById('move-modal-desc').textContent = 'Chọn thư mục đích muốn chuyển ảnh này tới:';
+  const sel = document.getElementById('move-target-select');
+  const otherFolder = adminData.portfolioFolders.find(f => f.id !== folderId) || adminData.portfolioFolders[0];
+  populateFolderSelect(sel, otherFolder ? otherFolder.id : '');
+  document.getElementById('move-modal').classList.add('open');
+}
+
+function closeMoveModal() {
+  document.getElementById('move-modal').classList.remove('open');
+  movePendingItems = [];
+}
+
+function confirmMoveModal() {
+  const sel = document.getElementById('move-target-select');
+  const targetId = sel ? sel.value : '';
+  const targetFolder = getFolderById(targetId);
+  if (!targetFolder || !movePendingItems.length) return;
+
+  const movedCount = moveItemsToFolder(movePendingItems, targetId);
+  closeMoveModal();
+  renderPortfolio();
+
+  if (movedCount > 0) {
+    safeSaveData(`📁 Đã chuyển ảnh vào thư mục "${targetFolder.name}"!`);
+  } else {
+    showToast('ℹ️ Ảnh đã ở trong thư mục này rồi.', 'warning');
+  }
+}
+
+/* ── Folder CRUD ── */
+function openFolderModal(mode, folderId = null, onQuickCreatedSelectId = null) {
+  folderModalEditId = (mode === 'edit' && folderId) ? folderId : null;
+  quickCreateTargetSelectId = onQuickCreatedSelectId;
+
+  const titleEl = document.getElementById('folder-modal-title');
+  const nameInput = document.getElementById('folder-name-input');
+  const visibleCheck = document.getElementById('folder-visible-check');
+
+  if (folderModalEditId) {
+    const folder = getFolderById(folderModalEditId);
+    if (!folder) return;
+    titleEl.textContent = '✏️ Chỉnh sửa Thư mục';
+    nameInput.value = folder.name;
+    visibleCheck.checked = folder.visible !== false;
+  } else {
+    titleEl.textContent = '📁 Tạo thư mục mới';
+    nameInput.value = '';
+    visibleCheck.checked = true;
   }
 
-  showToast(`⏳ Đang tối ưu và tải ${files.length} ảnh từ iPhone...`, 'warning');
+  document.getElementById('folder-modal').classList.add('open');
+  setTimeout(() => nameInput.focus(), 50);
+}
 
-  let successCount = 0;
-  for (let i = 0; i < files.length; i++) {
-    try {
-      const res = await compressImage(files[i], 1200, 0.75, 95);
-      adminData.portfolio[currentPortCat].push(res.dataUrl);
-      successCount++;
-    } catch (err) {
-      console.error('Lỗi khi nén ảnh:', err);
+function closeFolderModal() {
+  document.getElementById('folder-modal').classList.remove('open');
+  folderModalEditId = null;
+  quickCreateTargetSelectId = null;
+}
+
+function quickCreateFolderForSelect(selectId) {
+  openFolderModal('create', null, selectId);
+}
+
+function saveFolderModal() {
+  const name = document.getElementById('folder-name-input').value.trim();
+  const visible = document.getElementById('folder-visible-check').checked;
+
+  if (!name) {
+    showToast('❌ Vui lòng nhập tên thư mục', 'error');
+    return;
+  }
+
+  ensurePortfolioFolders();
+  let targetFolderId = folderModalEditId;
+
+  if (folderModalEditId) {
+    const folder = getFolderById(folderModalEditId);
+    if (folder) {
+      folder.name = name;
+      folder.visible = visible;
+    }
+  } else {
+    const newFolder = {
+      id: 'folder-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+      name,
+      album: 'general',
+      visible,
+      cover: '',
+      images: []
+    };
+    adminData.portfolioFolders.push(newFolder);
+    targetFolderId = newFolder.id;
+    if (!quickCreateTargetSelectId) {
+      currentFolderId = newFolder.id;
     }
   }
 
-  renderPortfolio();
-  event.target.value = '';
+  syncPortfolioFromFolders();
 
-  if (successCount > 0) {
-    safeSaveData(`✅ Đã thêm ${successCount} ảnh vào Album ${getCatName(currentPortCat)}!`);
-  } else {
-    showToast('❌ Không thể xử lý ảnh được chọn.', 'error');
+  const quickSelId = quickCreateTargetSelectId;
+  closeFolderModal();
+
+  if (quickSelId) {
+    const selEl = document.getElementById(quickSelId);
+    populateFolderSelect(selEl, targetFolderId);
   }
+
+  renderPortfolio();
+  safeSaveData(`📁 Đã lưu thư mục "${name}"!`);
+}
+
+function toggleActiveFolderVisible() {
+  const folder = getFolderById(currentFolderId);
+  if (!folder) return;
+  folder.visible = (folder.visible === false);
+  syncPortfolioFromFolders();
+  renderPortfolio();
+  safeSaveData(folder.visible ? `👁️ Đã bật hiển thị "${folder.name}" lên trang chủ!` : `🙈 Đã ẩn "${folder.name}" khỏi trang chủ!`);
+}
+
+function deleteActiveFolder() {
+  const folder = getFolderById(currentFolderId);
+  if (!folder) return;
+  if (adminData.portfolioFolders.length <= 1) {
+    showToast('⚠️ Cần giữ lại ít nhất 1 thư mục.', 'warning');
+    return;
+  }
+
+  const count = folder.images.length;
+  if (count > 0) {
+    const moveOut = confirm(`Thư mục "${folder.name}" đang có ${count} ảnh.\n\nNhấn OK để XÓA thư mục và CHUYỂN ${count} ảnh sang thư mục khác.\n(Nhấn Hủy nếu không muốn xóa.)`);
+    if (!moveOut) return;
+    const fallback = adminData.portfolioFolders.find(f => f.id !== folder.id);
+    if (fallback) {
+      fallback.images.push(...folder.images);
+    }
+  } else {
+    if (!confirm(`Xóa thư mục trống "${folder.name}"?`)) return;
+  }
+
+  adminData.portfolioFolders = adminData.portfolioFolders.filter(f => f.id !== folder.id);
+  currentFolderId = 'all';
+  syncPortfolioFromFolders();
+  renderPortfolio();
+  safeSaveData(`🗑️ Đã xóa thư mục "${folder.name}"!`);
+}
+
+function deletePortfolioImgFromFolder(folderId, imgIdx) {
+  const folder = getFolderById(folderId);
+  if (!folder || !folder.images || !folder.images[imgIdx]) return;
+  if (!confirm('Xóa ảnh này khỏi thư mục?')) return;
+
+  folder.images.splice(imgIdx, 1);
+  syncPortfolioFromFolders();
+  renderPortfolio();
+  safeSaveData('🗑️ Đã xóa ảnh!');
+}
+
+function collectPortfolioForm() {
+  // Portfolio và portfolioFolders được quản lý trực tiếp qua adminData
 }
 
 function savePortfolio() {
-  safeSaveData('💾 Đã lưu Portfolio & Ảnh bìa Album thành công!');
+  safeSaveData('💾 Đã lưu Portfolio & Thư mục thành công!');
 }
 
 function resetPortfolio() {
   adminData.portfolio = JSON.parse(JSON.stringify(DEFAULT_DATA.portfolio));
   adminData.portfolioCovers = JSON.parse(JSON.stringify(DEFAULT_DATA.portfolioCovers));
+  delete adminData.portfolioFolders;
+  currentFolderId = 'all';
+  clearPhotoSelection();
+  ensurePortfolioFolders();
+  syncPortfolioFromFolders();
   renderPortfolio();
-  showToast('↺ Đã reset Portfolio & Ảnh bìa về mặc định', 'warning');
+  showToast('↺ Đã reset Portfolio & Thư mục về mặc định', 'warning');
 }
 
 /* ═══════════════════════════════════════════
@@ -2584,12 +3312,16 @@ function renderPricing() {
   const data = adminData.pricing || DEFAULT_DATA.pricing;
 
   // KY packages
+  const kyNameEl = document.getElementById('ky-name');
+  if (kyNameEl) kyNameEl.value = (data.ky && data.ky.name) || 'Kỷ yếu';
   document.getElementById('ky-tagline').value = data.ky.tagline || '';
   renderPackages('ky', data.ky.packages || []);
   renderIncludes('ky', data.ky.includes || []);
   document.getElementById('ky-note').value = data.ky.note || '';
 
   // TET packages
+  const tetNameEl = document.getElementById('tet-name');
+  if (tetNameEl) tetNameEl.value = (data.tet && data.tet.name) || 'Tết';
   document.getElementById('tet-tagline').value = data.tet.tagline || '';
   renderPackages('tet', data.tet.packages || []);
   document.getElementById('tet-note').value = data.tet.note || '';
@@ -2650,9 +3382,11 @@ function deleteInclude(prefix, idx) {
 
 function collectPricingForm() {
   ['ky', 'tet'].forEach(prefix => {
+    const nameEl    = document.getElementById(`${prefix}-name`);
     const taglineEl = document.getElementById(`${prefix}-tagline`);
     const noteEl    = document.getElementById(`${prefix}-note`);
 
+    if (nameEl)    adminData.pricing[prefix].name    = nameEl.value;
     if (taglineEl) adminData.pricing[prefix].tagline = taglineEl.value;
     if (noteEl)    adminData.pricing[prefix].note    = noteEl.value;
 
@@ -2665,9 +3399,7 @@ function collectPricingForm() {
       if (!pkgMap[idx]) pkgMap[idx] = {};
       pkgMap[idx][field] = input.value;
     });
-    if (Object.keys(pkgMap).length > 0) {
-      adminData.pricing[prefix].packages = Object.values(pkgMap);
-    }
+    adminData.pricing[prefix].packages = Object.values(pkgMap);
 
     // Collect includes (only ky)
     if (prefix === 'ky') {
@@ -2740,18 +3472,28 @@ function resetContent() {
 ═══════════════════════════════════════════ */
 function openImgModal(type, idx) {
   const modal = document.getElementById('img-modal');
+  const isPortObj = (type === 'portfolio' && idx && typeof idx === 'object');
   const titles = {
-    'hero': `Thay ảnh Hero Slide ${idx + 1}`,
-    'featured': `Thay ảnh Featured Card ${idx + 1}`,
-    'portfolio': `Thay ảnh Portfolio #${idx + 1}`,
-    'portfolio-add': 'Thêm ảnh Portfolio',
-    'portfolio-cover': `Thay ảnh bìa cho Album ${getCatName(currentPortCat)}`
+    'hero': `Thay ảnh Hero Slide ${(typeof idx === 'number' ? idx : 0) + 1}`,
+    'featured': `Thay ảnh Featured Card ${(typeof idx === 'number' ? idx : 0) + 1}`,
+    'portfolio': `Thay ảnh #${isPortObj ? idx.imgIdx + 1 : (idx + 1)}`,
+    'portfolio-add': 'Thêm ảnh vào Thư mục'
   };
   document.getElementById('img-modal-title').textContent = titles[type] || 'Thay ảnh';
-  document.getElementById('modal-path-input').value = '';
   document.getElementById('modal-preview-img').src = '';
   document.getElementById('modal-preview-img').style.display = 'none';
   document.getElementById('modal-file-input').value = '';
+
+  const folderGroup = document.getElementById('modal-folder-group');
+  const folderSelect = document.getElementById('modal-folder-select');
+  if (folderGroup && folderSelect) {
+    if (type === 'portfolio-add') {
+      folderGroup.style.display = 'block';
+      populateFolderSelect(folderSelect);
+    } else {
+      folderGroup.style.display = 'none';
+    }
+  }
 
   const compressInfo = document.getElementById('modal-compress-info');
   if (compressInfo) { compressInfo.style.display = 'none'; compressInfo.innerHTML = ''; }
@@ -2761,13 +3503,12 @@ function openImgModal(type, idx) {
   if (type === 'hero' && adminData.hero[idx]) currentSrc = adminData.hero[idx];
   if (type === 'featured' && adminData.featured[idx]) currentSrc = adminData.featured[idx].image;
   if (type === 'portfolio') {
-    currentSrc = (adminData.portfolio[currentPortCat] || [])[idx] || '';
-  }
-  if (type === 'portfolio-cover') {
-    currentSrc = getCoverForCat(currentPortCat);
+    if (isPortObj) {
+      const folder = getFolderById(idx.folderId);
+      currentSrc = (folder && folder.images && folder.images[idx.imgIdx]) || '';
+    }
   }
   if (currentSrc) {
-    document.getElementById('modal-path-input').value = currentSrc.startsWith('data:') ? '' : currentSrc;
     document.getElementById('modal-preview-img').src = currentSrc;
     document.getElementById('modal-preview-img').style.display = 'block';
   }
@@ -2781,21 +3522,20 @@ function openImgModal(type, idx) {
       adminData.featured[idx].image = newSrc;
       renderFeatured();
     } else if (type === 'portfolio') {
-      adminData.portfolio[currentPortCat][idx] = newSrc;
+      if (isPortObj) {
+        const folder = getFolderById(idx.folderId);
+        if (folder && folder.images) folder.images[idx.imgIdx] = newSrc;
+      }
+      syncPortfolioFromFolders();
       renderPortfolio();
     } else if (type === 'portfolio-add') {
-      if (!adminData.portfolio[currentPortCat]) adminData.portfolio[currentPortCat] = [];
-      adminData.portfolio[currentPortCat].push(newSrc);
-      renderPortfolio();
-    } else if (type === 'portfolio-cover') {
-      if (!adminData.portfolioCovers) adminData.portfolioCovers = {};
-      adminData.portfolioCovers[currentPortCat] = newSrc;
-      if (!adminData.portfolio[currentPortCat]) adminData.portfolio[currentPortCat] = [];
-      if (!adminData.portfolio[currentPortCat].includes(newSrc)) {
-        adminData.portfolio[currentPortCat].unshift(newSrc);
+      const targetId = folderSelect ? folderSelect.value : getDefaultTargetFolderId();
+      const targetFolder = getFolderById(targetId);
+      if (targetFolder) {
+        targetFolder.images.push(newSrc);
       }
+      syncPortfolioFromFolders();
       renderPortfolio();
-      showToast(`⭐ Đã cập nhật ảnh bìa cho Album ${getCatName(currentPortCat)}! Bấm "Lưu Portfolio" để lưu.`);
     }
   };
 
@@ -2824,7 +3564,6 @@ async function handleModalFileUpload(event) {
     previewImg.src = res.dataUrl;
     previewImg.style.display = 'block';
     modalCurrentSrc = res.dataUrl;
-    document.getElementById('modal-path-input').value = '';
 
     if (infoEl) {
       infoEl.innerHTML = `⚡ Đã tối ưu từ <strong>${res.originalKB} KB</strong> còn <strong>${res.compressedKB} KB</strong> (${res.width}×${res.height}px)`;
@@ -2836,23 +3575,9 @@ async function handleModalFileUpload(event) {
   }
 }
 
-document.getElementById('modal-path-input').addEventListener('input', function() {
-  const val = this.value.trim();
-  const previewImg = document.getElementById('modal-preview-img');
-  if (val) {
-    previewImg.src = val;
-    previewImg.style.display = 'block';
-    modalCurrentSrc = val;
-  } else {
-    previewImg.style.display = 'none';
-    modalCurrentSrc = '';
-  }
-});
-
 function applyModalImage() {
-  const pathInput = document.getElementById('modal-path-input').value.trim();
-  const finalSrc  = pathInput || modalCurrentSrc;
-  if (!finalSrc) { showToast('❌ Vui lòng chọn ảnh hoặc nhập đường dẫn', 'error'); return; }
+  const finalSrc = modalCurrentSrc;
+  if (!finalSrc) { showToast('❌ Vui lòng chọn ảnh từ máy / điện thoại', 'error'); return; }
   if (modalCallback) modalCallback(finalSrc);
   closeImgModal();
   safeSaveData('✅ Đã cập nhật và lưu ảnh!');
@@ -2867,9 +3592,11 @@ document.getElementById('img-modal').addEventListener('click', function(e) {
    DASHBOARD
 ═══════════════════════════════════════════ */
 function updateDashboard() {
-  // Portfolio count
+  // Portfolio count (đếm từ tất cả thư mục nếu có)
   let portCount = 0;
-  if (adminData.portfolio) {
+  if (Array.isArray(adminData.portfolioFolders)) {
+    adminData.portfolioFolders.forEach(f => { portCount += (f.images || []).length; });
+  } else if (adminData.portfolio) {
     Object.values(adminData.portfolio).forEach(arr => { portCount += arr.length; });
   }
   const statPort = document.getElementById('stat-portfolio');
@@ -2887,7 +3614,7 @@ function updateDashboard() {
   // Saved data info
   const dataStr = JSON.stringify(adminData || {});
   const heroCount = (adminData.hero || []).length;
-  const portTotal = adminData.portfolio ? Object.values(adminData.portfolio).reduce((a, arr) => a + arr.length, 0) : 0;
+  const folderCount = Array.isArray(adminData.portfolioFolders) ? adminData.portfolioFolders.length : 0;
   const kyPkgs    = ((adminData.pricing || {}).ky || {}).packages?.length || 0;
   const tetPkgs   = ((adminData.pricing || {}).tet || {}).packages?.length || 0;
   const sizeKB    = (dataStr.length / 1024).toFixed(1);
@@ -2896,8 +3623,8 @@ function updateDashboard() {
   if (infoEl) {
     infoEl.innerHTML = `
       <div>🖼️ Ảnh Hero đã lưu: <strong>${heroCount}</strong></div>
-      <div>📷 Portfolio đã lưu: <strong>${portTotal}</strong> ảnh</div>
-      <div>⭐ Ảnh bìa album: <strong>${Object.keys(adminData.portfolioCovers || {}).length}</strong> album đã chọn</div>
+      <div>📁 Thư mục ảnh: <strong>${folderCount}</strong> thư mục</div>
+      <div>📷 Tổng ảnh Portfolio: <strong>${portCount}</strong> ảnh</div>
       <div>💰 Gói Kỷ yếu: <strong>${kyPkgs}</strong> gói</div>
       <div>💰 Gói Tết: <strong>${tetPkgs}</strong> gói</div>
       <div>💾 Kích thước dữ liệu: <strong>${sizeKB} KB</strong> (~${sizeMB} MB)</div>
@@ -2932,8 +3659,7 @@ function openBatchUploadModal() {
   renderBatchGrid();
   updateBatchUI();
 
-  const catNames = { 'ki-yeu': 'Kỉ Yếu', 'couple': 'Couple', 'tet': 'Tết' };
-  document.getElementById('batch-modal-album-name').textContent = catNames[currentPortCat] || currentPortCat;
+  populateFolderSelect(document.getElementById('batch-folder-select'));
 
   // Reset input so same files can be re-selected
   const inp = document.getElementById('batch-file-input');
@@ -2956,6 +3682,24 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('batch-upload-modal').addEventListener('click', function(e) {
     if (e.target === this) closeBatchUploadModal();
   });
+  const folderModal = document.getElementById('folder-modal');
+  if (folderModal) {
+    folderModal.addEventListener('click', function(e) {
+      if (e.target === this) closeFolderModal();
+    });
+  }
+  const moveModal = document.getElementById('move-modal');
+  if (moveModal) {
+    moveModal.addEventListener('click', function(e) {
+      if (e.target === this) closeMoveModal();
+    });
+  }
+  const folderNameInput = document.getElementById('folder-name-input');
+  if (folderNameInput) {
+    folderNameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); saveFolderModal(); }
+    });
+  }
 
   // Drag & drop support
   const zone = document.getElementById('batch-dropzone');
@@ -3110,14 +3854,25 @@ function updateBatchUI() {
 
 function confirmBatchUpload() {
   const readyItems = batchStagedFiles.filter(i => i.status === 'done' && i.dataUrl);
-  if (!readyItems.length) { showToast('❌ Chưa có ảnh nào sẵn sàng để thêm vào album.', 'error'); return; }
+  if (!readyItems.length) { showToast('❌ Chưa có ảnh nào sẵn sàng để thêm vào thư mục.', 'error'); return; }
 
-  if (!adminData.portfolio[currentPortCat]) adminData.portfolio[currentPortCat] = [];
-  readyItems.forEach(item => adminData.portfolio[currentPortCat].push(item.dataUrl));
+  ensurePortfolioFolders();
+  const selEl = document.getElementById('batch-folder-select');
+  const targetId = selEl ? selEl.value : getDefaultTargetFolderId();
+  const targetFolder = getFolderById(targetId);
+
+  if (!targetFolder) {
+    showToast('❌ Không tìm thấy thư mục đích.', 'error');
+    return;
+  }
+
+  readyItems.forEach(item => targetFolder.images.push(item.dataUrl));
+  syncPortfolioFromFolders();
+  currentFolderId = targetFolder.id;
 
   renderPortfolio();
   closeBatchUploadModal();
-  safeSaveData(`✅ Đã thêm ${readyItems.length} ảnh vào Album ${getCatName(currentPortCat)} và lưu tự động!`);
+  safeSaveData(`✅ Đã thêm ${readyItems.length} ảnh vào thư mục "${targetFolder.name}"!`);
 }
 
 /* ═══════════════════════════════════════════

@@ -116,19 +116,19 @@ function applyAdminData(customData) {
     if (data.pricing) {
       const pricingCards = document.querySelectorAll('.pricing-two-col .pricing-service');
 
-      // Gói Kỷ Yếu
-      const kyCard = Array.from(pricingCards).find(c => {
-        const name = c.querySelector('.pricing-name');
-        return name && name.textContent.toLowerCase().includes('kỷ');
-      }) || pricingCards[0];
-
+      // Gói dịch vụ 1 (Kỷ yếu)
+      const kyCard = pricingCards[0];
       if (kyCard && data.pricing.ky) {
         const ky = data.pricing.ky;
-        if (ky.tagline) {
+        if (ky.name !== undefined) {
+          const nameEl = kyCard.querySelector('.pricing-name');
+          if (nameEl && ky.name.trim()) nameEl.textContent = ky.name;
+        }
+        if (ky.tagline !== undefined) {
           const tagEl = kyCard.querySelector('.pricing-tagline');
           if (tagEl) tagEl.textContent = ky.tagline;
         }
-        if (Array.isArray(ky.packages) && ky.packages.length) {
+        if (Array.isArray(ky.packages)) {
           const pkgWrap = kyCard.querySelector('.pricing-packages');
           if (pkgWrap) {
             pkgWrap.innerHTML = ky.packages.map(p => `
@@ -141,7 +141,7 @@ function applyAdminData(customData) {
             `).join('');
           }
         }
-        if (Array.isArray(ky.includes) && ky.includes.length) {
+        if (Array.isArray(ky.includes)) {
           const incWrap = kyCard.querySelector('.pricing-includes-list');
           if (incWrap) {
             incWrap.innerHTML = ky.includes.map(inc => `
@@ -152,7 +152,7 @@ function applyAdminData(customData) {
             `).join('');
           }
         }
-        if (ky.note) {
+        if (ky.note !== undefined) {
           const noteEl = kyCard.querySelector('.pricing-note');
           if (noteEl) {
             noteEl.innerHTML = ky.note.split('\n').map(l => esc(l)).join('<br>');
@@ -160,19 +160,19 @@ function applyAdminData(customData) {
         }
       }
 
-      // Gói Tết
-      const tetCard = Array.from(pricingCards).find(c => {
-        const name = c.querySelector('.pricing-name');
-        return name && name.textContent.toLowerCase().includes('tết');
-      }) || pricingCards[1];
-
+      // Gói dịch vụ 2 (Tết)
+      const tetCard = pricingCards[1];
       if (tetCard && data.pricing.tet) {
         const tet = data.pricing.tet;
-        if (tet.tagline) {
+        if (tet.name !== undefined) {
+          const nameEl = tetCard.querySelector('.pricing-name');
+          if (nameEl && tet.name.trim()) nameEl.textContent = tet.name;
+        }
+        if (tet.tagline !== undefined) {
           const tagEl = tetCard.querySelector('.pricing-tagline');
           if (tagEl) tagEl.textContent = tet.tagline;
         }
-        if (Array.isArray(tet.packages) && tet.packages.length) {
+        if (Array.isArray(tet.packages)) {
           const pkgWrap = tetCard.querySelector('.pricing-packages');
           if (pkgWrap) {
             pkgWrap.innerHTML = tet.packages.map(p => {
@@ -188,7 +188,7 @@ function applyAdminData(customData) {
             }).join('');
           }
         }
-        if (tet.note) {
+        if (tet.note !== undefined) {
           const noteEl = tetCard.querySelector('.pricing-note');
           if (noteEl) {
             noteEl.innerHTML = tet.note.split('\n').map(l => esc(l)).join('<br>');
@@ -197,8 +197,13 @@ function applyAdminData(customData) {
       }
     }
 
-    // 4. Cập nhật Grid Portfolio & Ảnh bìa Album
-    if (data.portfolio || data.portfolioCovers) {
+    // 4. Cập nhật Grid Portfolio & Thư mục ảnh
+    const hasFolders = Array.isArray(data.portfolioFolders);
+    if (hasFolders) {
+      if (typeof window.__renderDabbitPortfolio === 'function') {
+        window.__renderDabbitPortfolio(data);
+      }
+    } else if (data.portfolio || data.portfolioCovers) {
       ['ki-yeu', 'couple', 'tet'].forEach(cat => {
         const catImages = (data.portfolio && data.portfolio[cat]) || [];
         const coverSrc  = (data.portfolioCovers && data.portfolioCovers[cat]) || catImages[0];
@@ -220,6 +225,11 @@ function applyAdminData(customData) {
           }
         });
       });
+    }
+
+    // Đồng bộ danh sách ảnh trong popup Album Modal
+    if (typeof window.__updateDabbitAlbumData === 'function') {
+      window.__updateDabbitAlbumData(data);
     }
 
     // 5. Cập nhật Tiêu đề & Nội dung chung (Content)
@@ -246,7 +256,7 @@ function applyAdminData(customData) {
         if (el) el.innerHTML = nl2br(c.pricingTitle);
       }
       if (c.availTitle) {
-        const el = document.querySelector('.availability-title');
+        const el = document.querySelector('.avail-title');
         if (el) el.innerHTML = nl2br(c.availTitle);
       }
       if (c.ctaTitle) {
@@ -261,6 +271,12 @@ function applyAdminData(customData) {
         const cleanPhone = c.hotline.replace(/\s+/g, '');
         document.querySelectorAll('a[href^="tel:"]').forEach(a => {
           a.href = 'tel:' + cleanPhone;
+          if (a.getAttribute('title')) {
+            a.setAttribute('title', 'Gọi hotline ' + c.hotline);
+          }
+          if (a.getAttribute('aria-label')) {
+            a.setAttribute('aria-label', 'Gọi hotline ' + c.hotline);
+          }
           const textSpan = a.querySelector('.top-nav-phone-num') || a.querySelector('strong');
           if (textSpan) {
             textSpan.textContent = c.hotline;
@@ -286,27 +302,64 @@ function applyAdminData(customData) {
   }
 }
 
+function getVisibleDabbitFolders(data) {
+  if (!data || !Array.isArray(data.portfolioFolders)) return null;
+  return data.portfolioFolders
+    .filter(f => f && f.visible !== false && Array.isArray(f.images) && f.images.some(Boolean))
+    .map((f, idx) => ({
+      id: String(f.id || ('folder-' + idx)),
+      name: String(f.name || 'Thư mục').replace(/\s*\(chung\)\s*$/i, '').trim() || 'Thư mục',
+      images: f.images.filter(Boolean)
+    }));
+}
+
+function openDabbitIDB(version = 2) {
+  return new Promise((resolve) => {
+    if (!window.indexedDB) return resolve(null);
+    try {
+      const req = indexedDB.open('DabbitDB', version);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains('app_data')) {
+          db.createObjectStore('app_data');
+        }
+      };
+      req.onsuccess = () => {
+        const db = req.result;
+        db.onversionchange = () => db.close();
+        if (!db.objectStoreNames.contains('app_data')) {
+          const nextVer = db.version + 1;
+          db.close();
+          if (nextVer <= 7) return resolve(openDabbitIDB(nextVer));
+          return resolve(null);
+        }
+        resolve(db);
+      };
+      req.onerror = () => resolve(null);
+      req.onblocked = () => resolve(null);
+    } catch (_) {
+      resolve(null);
+    }
+  });
+}
+
 // Chạy cập nhật ngay từ bộ nhớ cache cục bộ (nếu có)
 applyAdminData();
 
 // Thử tải cache từ IndexedDB nếu localStorage chưa có hoặc bị đầy
-try {
-  if (window.indexedDB) {
-    const idbReq = indexedDB.open('DabbitDB', 1);
-    idbReq.onsuccess = (e) => {
-      const db = e.target.result;
-      if (db.objectStoreNames.contains('app_data')) {
-        const tx = db.transaction('app_data', 'readonly');
-        const getReq = tx.objectStore('app_data').get('dabbit_admin_data');
-        getReq.onsuccess = () => {
-          if (getReq.result && !window.__DABBIT_ADMIN_DATA) {
-            applyAdminData(getReq.result);
-          }
-        };
+(async function loadCacheFromIDB() {
+  try {
+    const db = await openDabbitIDB();
+    if (!db || !db.objectStoreNames.contains('app_data')) return;
+    const tx = db.transaction('app_data', 'readonly');
+    const getReq = tx.objectStore('app_data').get('dabbit_admin_data');
+    getReq.onsuccess = () => {
+      if (getReq.result && !window.__DABBIT_ADMIN_DATA) {
+        applyAdminData(getReq.result);
       }
     };
-  }
-} catch (_) {}
+  } catch (_) {}
+})();
 
 // Tự động đồng bộ thời gian thực từ Cloud để mọi thiết bị (máy A, máy B) thấy dữ liệu mới ngay lập tức
 (async function syncWithCloud() {
@@ -316,23 +369,21 @@ try {
       const cloudData = await res.json();
       if (cloudData && typeof cloudData === 'object' && cloudData.version >= 2) {
         try {
-          localStorage.setItem('dabbit_admin_data', JSON.stringify(cloudData));
+          const raw = JSON.stringify(cloudData);
+          if (raw.length < 3.5 * 1024 * 1024) {
+            localStorage.setItem('dabbit_admin_data', raw);
+          } else {
+            localStorage.removeItem('dabbit_admin_data');
+          }
         } catch (_) {
-          // Bỏ qua lỗi QuotaExceededError trên localStorage
+          // Xóa cache cũ nếu vượt giới hạn localStorage để không đọc nhầm dữ liệu cũ
+          try { localStorage.removeItem('dabbit_admin_data'); } catch (__) {}
         }
         try {
-          if (window.indexedDB) {
-            const idbReq = indexedDB.open('DabbitDB', 1);
-            idbReq.onupgradeneeded = (e) => {
-              if (!e.target.result.objectStoreNames.contains('app_data')) {
-                e.target.result.createObjectStore('app_data');
-              }
-            };
-            idbReq.onsuccess = (e) => {
-              const db = e.target.result;
-              const tx = db.transaction('app_data', 'readwrite');
-              tx.objectStore('app_data').put(cloudData, 'dabbit_admin_data');
-            };
+          const db = await openDabbitIDB();
+          if (db && db.objectStoreNames.contains('app_data')) {
+            const tx = db.transaction('app_data', 'readwrite');
+            tx.objectStore('app_data').put(cloudData, 'dabbit_admin_data');
           }
         } catch (_) {}
         applyAdminData(cloudData);
@@ -761,47 +812,315 @@ try {
 })();
 
 /* ───────────────────────────────────────────────────
-   PORTFOLIO FILTERS – Lọc album như thư mục trên trang
+   PORTFOLIO FILTERS – Đồng bộ thư mục & ảnh trực tiếp từ Admin
 ─────────────────────────────────────────────────── */
 (function initPortfolioFilters() {
-  const filterBtns = document.querySelectorAll('.filter-btn');
-  const portItems  = document.querySelectorAll('.port-item');
-  const portGrid   = document.getElementById('portfolio-grid');
-  if (!filterBtns.length) return;
+  const filtersWrap = document.querySelector('.portfolio-filters');
+  const dropdown = document.getElementById('port-dropdown');
+  const dropdownTrigger = document.getElementById('port-dropdown-trigger');
+  const dropdownCurrent = document.getElementById('port-dropdown-current');
+  const dropdownMenu = document.getElementById('port-dropdown-menu');
+  const portGrid = document.getElementById('portfolio-grid');
+  if (!filtersWrap && !portGrid) return;
 
-  filterBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      filterBtns.forEach(b => {
-        b.classList.remove('active');
-        b.setAttribute('aria-pressed', 'false');
+  const PREVIEW_LIMIT_IN_ALL = 8;
+  let activeFilter = 'all';
+  let currentDynamicFolders = null;
+  const expandedFolderIds = new Set();
+
+  function setDropdownOpen(isOpen) {
+    if (!dropdown || !dropdownTrigger) return;
+    dropdown.classList.toggle('open', isOpen);
+    dropdownTrigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  }
+
+  function updateDropdownSelectionUI() {
+    if (!dropdownMenu) return;
+    let currentName = 'Tất cả';
+    dropdownMenu.querySelectorAll('.port-dropdown-item').forEach(item => {
+      const isAct = item.dataset.filter === activeFilter;
+      item.classList.toggle('active', isAct);
+      item.setAttribute('aria-selected', isAct ? 'true' : 'false');
+      if (isAct) {
+        const nameEl = item.querySelector('.port-dropdown-item-name');
+        if (nameEl) currentName = nameEl.textContent.trim();
+      }
+    });
+    if (dropdownCurrent) {
+      dropdownCurrent.textContent = currentName;
+    }
+  }
+
+  function createPortItemEl(folder, src, idx) {
+    const item = document.createElement('div');
+    item.className = 'port-item port-portrait';
+    item.dataset.category = folder.id;
+    item.dataset.folderId = folder.id;
+    item.dataset.photoIdx = String(idx);
+    item.setAttribute('role', 'button');
+    item.setAttribute('tabindex', '0');
+    item.setAttribute('aria-label', `${folder.name} – ảnh ${idx + 1}`);
+    item.style.cursor = 'pointer';
+
+    const img = document.createElement('img');
+    img.src = src;
+    img.alt = `${folder.name} ${idx + 1}`;
+    img.loading = 'lazy';
+
+    const overlay = document.createElement('div');
+    overlay.className = 'port-overlay';
+    overlay.setAttribute('aria-hidden', 'true');
+
+    const label = document.createElement('span');
+    label.className = 'port-category-label';
+    label.textContent = folder.name;
+
+    const arrow = document.createElement('span');
+    arrow.className = 'port-arrow';
+    arrow.textContent = '↗';
+
+    overlay.appendChild(label);
+    overlay.appendChild(arrow);
+    item.appendChild(img);
+    item.appendChild(overlay);
+    return item;
+  }
+
+  function setFilterState(filterId) {
+    activeFilter = filterId || 'all';
+    if (portGrid) {
+      if (activeFilter === 'all') {
+        portGrid.removeAttribute('data-filtered');
+      } else {
+        portGrid.setAttribute('data-filtered', 'true');
+      }
+    }
+
+    updateDropdownSelectionUI();
+    setDropdownOpen(false);
+
+    if (currentDynamicFolders) {
+      renderDynamicGrid(currentDynamicFolders);
+    } else if (portGrid) {
+      portGrid.querySelectorAll('.port-item').forEach(item => {
+        const cat = item.dataset.category;
+        const match = (activeFilter === 'all') ||
+                      (cat === activeFilter) ||
+                      (activeFilter === 'tet' && cat === 'chan-dung') ||
+                      (activeFilter === 'ki-yeu' && cat === 'tot-nghiep');
+        item.classList.toggle('hidden', !match);
       });
-      btn.classList.add('active');
-      btn.setAttribute('aria-pressed', 'true');
+    }
+  }
 
-      const filter = btn.dataset.filter;
+  function createDropdownOption(filterId, labelText, countText) {
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'port-dropdown-item' + (activeFilter === filterId ? ' active' : '');
+    item.setAttribute('role', 'option');
+    item.setAttribute('aria-selected', activeFilter === filterId ? 'true' : 'false');
+    item.dataset.filter = filterId;
 
-      if (portGrid) {
-        if (filter === 'all') {
-          portGrid.removeAttribute('data-filtered');
-        } else {
-          portGrid.setAttribute('data-filtered', 'true');
-        }
+    const nameSpan = document.createElement('span');
+    nameSpan.className = 'port-dropdown-item-name';
+    nameSpan.textContent = labelText;
+    item.appendChild(nameSpan);
+
+    if (countText) {
+      const countSpan = document.createElement('span');
+      countSpan.className = 'port-dropdown-item-count';
+      countSpan.textContent = countText;
+      item.appendChild(countSpan);
+    }
+
+    return item;
+  }
+
+  function renderDynamicFilters(folders) {
+    if (!dropdownMenu) return;
+    dropdownMenu.innerHTML = '';
+
+    const totalPhotos = folders.reduce((sum, f) => sum + f.images.length, 0);
+    dropdownMenu.appendChild(createDropdownOption('all', 'Tất cả', `${totalPhotos} ảnh`));
+
+    folders.forEach(folder => {
+      dropdownMenu.appendChild(
+        createDropdownOption(folder.id, folder.name, `${folder.images.length} ảnh`)
+      );
+    });
+
+    updateDropdownSelectionUI();
+  }
+
+  function renderDynamicGrid(folders) {
+    if (!portGrid) return;
+    portGrid.innerHTML = '';
+
+    const targetFolders = activeFilter === 'all'
+      ? folders
+      : folders.filter(f => f.id === activeFilter);
+
+    if (!targetFolders.length) {
+      const empty = document.createElement('div');
+      empty.className = 'port-empty-state';
+      empty.textContent = 'Chưa có thư mục ảnh nào được hiển thị.';
+      portGrid.appendChild(empty);
+      return;
+    }
+
+    targetFolders.forEach(folder => {
+      // Tiêu đề thư mục rõ ràng (span đủ hàng)
+      const header = document.createElement('div');
+      header.className = 'port-folder-header';
+
+      const info = document.createElement('div');
+      info.className = 'port-folder-info';
+
+      const title = document.createElement('h3');
+      title.className = 'port-folder-name';
+      title.textContent = folder.name;
+
+      const count = document.createElement('span');
+      count.className = 'port-folder-count';
+      count.textContent = `${folder.images.length} ảnh`;
+
+      info.appendChild(title);
+      info.appendChild(count);
+
+      const viewAllBtn = document.createElement('button');
+      viewAllBtn.type = 'button';
+      viewAllBtn.className = 'port-folder-view-btn';
+      viewAllBtn.dataset.folderId = folder.id;
+      viewAllBtn.textContent = 'Xem album ↗';
+
+      header.appendChild(info);
+      header.appendChild(viewAllBtn);
+      portGrid.appendChild(header);
+
+      const isExpanded = expandedFolderIds.has(folder.id);
+      const showLimit = (activeFilter === 'all' && !isExpanded)
+        ? Math.min(folder.images.length, PREVIEW_LIMIT_IN_ALL)
+        : folder.images.length;
+
+      for (let idx = 0; idx < showLimit; idx++) {
+        portGrid.appendChild(createPortItemEl(folder, folder.images[idx], idx));
       }
 
-      portItems.forEach(item => {
-        const cat = item.dataset.category;
-        const match = (filter === 'all') ||
-                      (cat === filter) ||
-                      (filter === 'tet' && cat === 'chan-dung') ||
-                      (filter === 'ki-yeu' && cat === 'tot-nghiep');
-        if (match) {
-          item.classList.remove('hidden');
-        } else {
-          item.classList.add('hidden');
-        }
-      });
+      if (activeFilter === 'all' && folder.images.length > PREVIEW_LIMIT_IN_ALL) {
+        const remaining = folder.images.length - PREVIEW_LIMIT_IN_ALL;
+        const moreWrap = document.createElement('div');
+        moreWrap.className = 'port-folder-more';
+        moreWrap.dataset.folderId = folder.id;
+
+        const moreBtn = document.createElement('button');
+        moreBtn.type = 'button';
+        moreBtn.className = 'port-folder-more-btn';
+        moreBtn.dataset.folderId = folder.id;
+        moreBtn.dataset.expanded = isExpanded ? 'true' : 'false';
+        moreBtn.textContent = isExpanded ? 'Thu gọn' : 'Xem thêm';
+
+        moreWrap.appendChild(moreBtn);
+        portGrid.appendChild(moreWrap);
+      }
     });
+  }
+
+  function renderDynamicPortfolio(data) {
+    const folders = getVisibleDabbitFolders(data);
+    if (!folders) return;
+    currentDynamicFolders = folders;
+
+    if (activeFilter !== 'all' && !folders.some(f => f.id === activeFilter)) {
+      activeFilter = 'all';
+    }
+
+    renderDynamicFilters(folders);
+    if (portGrid) {
+      if (activeFilter === 'all') portGrid.removeAttribute('data-filtered');
+      else portGrid.setAttribute('data-filtered', 'true');
+    }
+    renderDynamicGrid(folders);
+  }
+
+  window.__renderDabbitPortfolio = renderDynamicPortfolio;
+
+  if (dropdownTrigger && dropdown) {
+    dropdownTrigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setDropdownOpen(!dropdown.classList.contains('open'));
+    });
+  }
+
+  if (dropdownMenu) {
+    dropdownMenu.addEventListener('click', (e) => {
+      const item = e.target.closest('.port-dropdown-item');
+      if (!item || !dropdownMenu.contains(item)) return;
+      setFilterState(item.dataset.filter || 'all');
+    });
+  }
+
+  document.addEventListener('click', (e) => {
+    if (dropdown && dropdown.classList.contains('open') && !dropdown.contains(e.target)) {
+      setDropdownOpen(false);
+    }
   });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && dropdown && dropdown.classList.contains('open')) {
+      setDropdownOpen(false);
+      if (dropdownTrigger) dropdownTrigger.focus();
+    }
+  });
+
+  if (portGrid) {
+    portGrid.addEventListener('click', (e) => {
+      const moreBtn = e.target.closest('.port-folder-more-btn');
+      if (!moreBtn || !portGrid.contains(moreBtn) || !currentDynamicFolders) return;
+
+      const folderId = moreBtn.dataset.folderId;
+      const folder = currentDynamicFolders.find(f => f.id === folderId);
+      const moreWrap = moreBtn.closest('.port-folder-more');
+      if (!folder || !moreWrap) return;
+
+      const isCurrentlyExpanded = expandedFolderIds.has(folderId);
+      if (!isCurrentlyExpanded) {
+        // Mở rộng ngay tại chỗ: chèn các ảnh còn lại phía trên nút
+        const frag = document.createDocumentFragment();
+        for (let idx = PREVIEW_LIMIT_IN_ALL; idx < folder.images.length; idx++) {
+          frag.appendChild(createPortItemEl(folder, folder.images[idx], idx));
+        }
+        portGrid.insertBefore(frag, moreWrap);
+        expandedFolderIds.add(folderId);
+        moreBtn.dataset.expanded = 'true';
+        moreBtn.textContent = 'Thu gọn';
+      } else {
+        // Thu gọn lại còn 8 ảnh xem trước
+        expandedFolderIds.delete(folderId);
+        portGrid.querySelectorAll('.port-item').forEach(el => {
+          if (el.dataset.folderId === folderId && parseInt(el.dataset.photoIdx, 10) >= PREVIEW_LIMIT_IN_ALL) {
+            el.remove();
+          }
+        });
+        moreBtn.dataset.expanded = 'false';
+        moreBtn.textContent = 'Xem thêm';
+
+        // Nếu nút vừa thu gọn bị trôi lên ngoài khung nhìn, kéo nhẹ về lại đầu thư mục
+        const rect = moreWrap.getBoundingClientRect();
+        if (rect.top < 0) {
+          const prevHeader = Array.from(portGrid.querySelectorAll('.port-folder-header'))
+            .find(h => {
+              const btn = h.querySelector('.port-folder-view-btn');
+              return btn && btn.dataset.folderId === folderId;
+            });
+          if (prevHeader) prevHeader.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+    });
+  }
+
+  if (window.__DABBIT_ADMIN_DATA && Array.isArray(window.__DABBIT_ADMIN_DATA.portfolioFolders)) {
+    renderDynamicPortfolio(window.__DABBIT_ADMIN_DATA);
+  }
 })();
 
 
@@ -1105,34 +1424,61 @@ function makeImagePinchZoomable(imgEl, containerEl, onNavigate) {
   ALBUM_DATA['chan-dung']  = ALBUM_DATA['tet'];
   ALBUM_DATA['all']        = ALBUM_DATA['couple'];
 
-  // Đồng bộ ALBUM_DATA với Admin Panel
-  try {
-    const saved = localStorage.getItem('dabbit_admin_data');
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      if (parsed.portfolio) {
-        function prepareAlbumImages(cat) {
-          let list = Array.isArray(parsed.portfolio[cat]) ? [...parsed.portfolio[cat]] : [];
-          const cover = parsed.portfolioCovers && parsed.portfolioCovers[cat];
-          if (cover) {
-            list = [cover, ...list.filter(x => x !== cover)];
-          }
-          return list;
-        }
+  // Đồng bộ ALBUM_DATA với Admin Panel (hỗ trợ cả localStorage, IndexedDB và Firebase Cloud)
+  function syncAlbumDataFromAdmin(parsed) {
+    if (!parsed) return;
+    const visibleFolders = getVisibleDabbitFolders(parsed);
 
-        if (Array.isArray(parsed.portfolio['couple']) && parsed.portfolio['couple'].length) {
-          ALBUM_DATA.couple.images = prepareAlbumImages('couple');
-        }
-        if (Array.isArray(parsed.portfolio['tet']) && parsed.portfolio['tet'].length) {
-          ALBUM_DATA.tet.images = prepareAlbumImages('tet');
-        }
-        if (Array.isArray(parsed.portfolio['ki-yeu']) && parsed.portfolio['ki-yeu'].length) {
-          ALBUM_DATA['ki-yeu'].images = prepareAlbumImages('ki-yeu');
-        }
-        ALBUM_DATA['tot-nghiep'] = ALBUM_DATA['ki-yeu'];
-        ALBUM_DATA['chan-dung']  = ALBUM_DATA['tet'];
-        ALBUM_DATA['all']        = ALBUM_DATA['couple'];
+    if (visibleFolders) {
+      const allImages = [];
+      visibleFolders.forEach(folder => {
+        ALBUM_DATA[folder.id] = {
+          title: folder.name,
+          images: [...folder.images],
+          folders: []
+        };
+        folder.images.forEach(src => allImages.push(src));
+      });
+      ALBUM_DATA['all'] = {
+        title: 'Tất cả',
+        images: allImages,
+        folders: visibleFolders.map(f => ({ id: f.id, name: f.name, images: [...f.images] }))
+      };
+      return;
+    }
+
+    if (!parsed.portfolio) return;
+
+    function prepareAlbumImages(cat) {
+      let list = Array.isArray(parsed.portfolio[cat]) ? [...parsed.portfolio[cat]] : [];
+      const cover = parsed.portfolioCovers && parsed.portfolioCovers[cat];
+      if (cover) {
+        list = [cover, ...list.filter(x => x !== cover)];
       }
+      return list;
+    }
+
+    ['couple', 'tet', 'ki-yeu'].forEach(cat => {
+      const arr = parsed.portfolio[cat];
+      if (Array.isArray(arr) && arr.length > 0) {
+        ALBUM_DATA[cat].images = prepareAlbumImages(cat);
+      }
+      ALBUM_DATA[cat].folders = [];
+    });
+
+    ALBUM_DATA['tot-nghiep'] = ALBUM_DATA['ki-yeu'];
+    ALBUM_DATA['chan-dung']  = ALBUM_DATA['tet'];
+    ALBUM_DATA['all']        = ALBUM_DATA['couple'];
+  }
+
+  window.__updateDabbitAlbumData = syncAlbumDataFromAdmin;
+
+  try {
+    if (window.__DABBIT_ADMIN_DATA) {
+      syncAlbumDataFromAdmin(window.__DABBIT_ADMIN_DATA);
+    } else {
+      const saved = localStorage.getItem('dabbit_admin_data');
+      if (saved) syncAlbumDataFromAdmin(JSON.parse(saved));
     }
   } catch (e) {
     console.warn('Sync album error:', e);
@@ -1162,36 +1508,113 @@ function makeImagePinchZoomable(imgEl, containerEl, onNavigate) {
   const pcCounter    = document.getElementById('album-pc-counter');
   const modeSingleBtn= document.getElementById('album-mode-single');
   const modeListBtn  = document.getElementById('album-mode-list');
+  const subfoldersBar= document.getElementById('album-subfolders-bar');
 
   if (!modal || !grid) return;
 
+  let currentAlbumData = null;
+  let activeSubFolderId = 'all';
   let currentImages = [];
   let currentViewerIndex = 0;
   let currentPcIndex = 0;
   let pcViewMode = 'single'; // 'single' by default on PC
 
-  /* ── 3. Open / Close modal ── */
-  function openModal(filter, initialImgSrc) {
-    const data = ALBUM_DATA[filter] || ALBUM_DATA.all;
-    modalTitle.textContent = data.title;
-    currentImages = data.images || [];
+  function applySubFolderSelection(subFolderId, initialImgSrc = null, initialIdx = null) {
+    activeSubFolderId = subFolderId || 'all';
+    if (!currentAlbumData) return;
 
-    // Render feed for mobile & PC list mode
+    const folders = currentAlbumData.folders || [];
+    if (activeSubFolderId === 'all') {
+      currentImages = currentAlbumData.images || [];
+    } else {
+      const found = folders.find(f => f.id === activeSubFolderId);
+      currentImages = found ? found.images : (currentAlbumData.images || []);
+    }
+
+    // Update active pill UI
+    if (subfoldersBar) {
+      subfoldersBar.querySelectorAll('.album-subfolder-pill').forEach(btn => {
+        const isAct = btn.dataset.folderId === activeSubFolderId;
+        btn.classList.toggle('active', isAct);
+        btn.setAttribute('aria-selected', isAct ? 'true' : 'false');
+      });
+    }
+
     renderGrid(currentImages);
 
-    // Starting index for PC single view
-    if (initialImgSrc && currentImages.length > 0) {
-      const matchIdx = currentImages.findIndex(s => s === initialImgSrc || s.endsWith(initialImgSrc.split('/').pop()));
+    if (typeof initialIdx === 'number' && !isNaN(initialIdx) && initialIdx >= 0 && initialIdx < currentImages.length) {
+      currentPcIndex = initialIdx;
+    } else if (initialImgSrc && currentImages.length > 0) {
+      const matchIdx = currentImages.findIndex(s => s === initialImgSrc || (!s.startsWith('data:') && !initialImgSrc.startsWith('data:') && s.endsWith(initialImgSrc.split('/').pop())));
       currentPcIndex = matchIdx >= 0 ? matchIdx : 0;
     } else {
       currentPcIndex = 0;
     }
 
-    // Render PC single-image view and thumbnail strip
     if (currentImages.length > 0) {
       renderPcThumbs();
       setPcImage(currentPcIndex, true);
+    } else {
+      if (pcThumbs) pcThumbs.innerHTML = '';
+      if (pcImg) pcImg.src = '';
+      if (pcCounter) pcCounter.textContent = '00 / 00';
     }
+  }
+
+  function renderSubFoldersBar(data) {
+    if (!subfoldersBar) return;
+    const folders = data.folders || [];
+    if (folders.length < 2) {
+      subfoldersBar.style.display = 'none';
+      subfoldersBar.innerHTML = '';
+      return;
+    }
+
+    const totalCount = (data.images || []).length;
+    subfoldersBar.innerHTML = '';
+
+    const allBtn = document.createElement('button');
+    allBtn.type = 'button';
+    allBtn.className = 'album-subfolder-pill active';
+    allBtn.dataset.folderId = 'all';
+    allBtn.setAttribute('role', 'tab');
+    allBtn.setAttribute('aria-selected', 'true');
+    allBtn.innerHTML = `<span>📂 Tất cả</span><span class="album-subfolder-count">${totalCount}</span>`;
+    allBtn.addEventListener('click', () => applySubFolderSelection('all'));
+    subfoldersBar.appendChild(allBtn);
+
+    folders.forEach(folder => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'album-subfolder-pill';
+      btn.dataset.folderId = folder.id;
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', 'false');
+      const nameSpan = document.createElement('span');
+      nameSpan.textContent = `📁 ${folder.name}`;
+      const countSpan = document.createElement('span');
+      countSpan.className = 'album-subfolder-count';
+      countSpan.textContent = folder.images.length;
+      btn.appendChild(nameSpan);
+      btn.appendChild(countSpan);
+      btn.addEventListener('click', () => applySubFolderSelection(folder.id));
+      subfoldersBar.appendChild(btn);
+    });
+
+    subfoldersBar.style.display = 'flex';
+  }
+
+  /* ── 3. Open / Close modal ── */
+  function openModal(filter, initialImgSrc, initialIdx = null) {
+    if (window.__DABBIT_ADMIN_DATA) {
+      syncAlbumDataFromAdmin(window.__DABBIT_ADMIN_DATA);
+    }
+    const data = ALBUM_DATA[filter] || ALBUM_DATA.all;
+    currentAlbumData = data;
+    modalTitle.textContent = data.title;
+
+    renderSubFoldersBar(data);
+    applySubFolderSelection('all', initialImgSrc, initialIdx);
     setPcViewMode('single');
 
     modal.classList.add('open');
@@ -1376,17 +1799,35 @@ function makeImagePinchZoomable(imgEl, containerEl, onNavigate) {
   }
 
   /* ── 7. Event listeners ── */
-  // Portfolio grid items – click ảnh mở album
-  document.querySelectorAll('.port-item').forEach(item => {
-    if (item.dataset.noModal === 'true') return; // chỉ hiển thị ảnh, không mở album
-    item.style.cursor = 'pointer';
-    item.addEventListener('click', () => {
-      const category = item.dataset.category || 'all';
+  // Portfolio grid items & folder buttons – event delegation để hỗ trợ render động từ Admin
+  const portfolioGridEl = document.getElementById('portfolio-grid');
+  if (portfolioGridEl) {
+    portfolioGridEl.addEventListener('click', (e) => {
+      const viewAllBtn = e.target.closest('.port-folder-view-btn');
+      if (viewAllBtn && portfolioGridEl.contains(viewAllBtn)) {
+        const folderId = viewAllBtn.dataset.folderId || 'all';
+        openModal(folderId, null, 0);
+        return;
+      }
+
+      const item = e.target.closest('.port-item');
+      if (!item || !portfolioGridEl.contains(item) || item.dataset.noModal === 'true') return;
+      const category = item.dataset.folderId || item.dataset.category || 'all';
       const img = item.querySelector('img');
       const src = img ? img.getAttribute('src') : null;
-      openModal(category, src);
+      const parsedIdx = item.dataset.photoIdx !== undefined ? parseInt(item.dataset.photoIdx, 10) : null;
+      const initialIdx = (parsedIdx !== null && !isNaN(parsedIdx)) ? parsedIdx : null;
+      openModal(category, src, initialIdx);
     });
-  });
+
+    portfolioGridEl.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const item = e.target.closest('.port-item');
+      if (!item || !portfolioGridEl.contains(item) || item.dataset.noModal === 'true') return;
+      e.preventDefault();
+      item.click();
+    });
+  }
 
   // Modal Close
   closeBtn.addEventListener('click', closeModal);
@@ -1604,15 +2045,24 @@ function makeImagePinchZoomable(imgEl, containerEl, onNavigate) {
     renderImage(dir);
   }
 
-  function openGallery(storyKey) {
+  function openGallery(storyKey, cardEl) {
     const story = STORY_COLLECTIONS[storyKey] || STORY_COLLECTIONS['couple'];
-    activeImages = story.images;
+    const customTag = cardEl && cardEl.dataset.cat ? cardEl.dataset.cat : story.tag;
+    const customTitle = cardEl && cardEl.dataset.title ? cardEl.dataset.title : story.title;
+    const cardImg = cardEl && cardEl.querySelector('img') ? cardEl.querySelector('img').getAttribute('src') : '';
+
+    let images = Array.isArray(story.images) ? story.images.slice() : [];
+    if (cardImg && !images.includes(cardImg)) {
+      images.unshift(cardImg);
+    }
+
+    activeImages = images;
     currentIndex = 0;
     isAnimating = false;
     if (zoomCtrl) zoomCtrl.reset();
 
-    if (tagEl) tagEl.textContent = story.tag;
-    if (titleEl) titleEl.textContent = story.title;
+    if (tagEl) tagEl.textContent = customTag;
+    if (titleEl) titleEl.textContent = customTitle;
 
     renderImage(0);
 
@@ -1630,20 +2080,21 @@ function makeImagePinchZoomable(imgEl, containerEl, onNavigate) {
   // Click triggers on Featured Stories cards and "Xem thêm" links
   document.querySelectorAll('.feat-card').forEach(card => {
     const link = card.querySelector('.feat-link');
-    const storyKey = card.dataset.story || (link && link.dataset.story) || 'couple';
 
     if (link) {
       link.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
-        openGallery(storyKey);
+        const storyKey = card.dataset.story || link.dataset.story || 'couple';
+        openGallery(storyKey, card);
       });
     }
 
     card.addEventListener('click', (e) => {
       if (e.target.closest('button')) return;
       e.preventDefault();
-      openGallery(storyKey);
+      const storyKey = card.dataset.story || (link && link.dataset.story) || 'couple';
+      openGallery(storyKey, card);
     });
   });
 
@@ -2141,3 +2592,204 @@ function makeImagePinchZoomable(imgEl, containerEl, onNavigate) {
 })();
 
 
+
+
+/* ───────────────────────────────────────────────────
+   CHRISTMAS SEASONAL EXPERIENCE
+   - Màn chào mừng mở màn (tự tan sau 2.2s hoặc click để vào ngay)
+   - Tuyết rơi & Bokeh vàng ấm trên Canvas 60fps
+   - Hiệu ứng tia sáng lấp lánh khi click bất kỳ đâu trên trang
+─────────────────────────────────────────────────── */
+(function initChristmasExperience() {
+  const intro = document.getElementById('xmas-intro');
+  const canvas = document.getElementById('xmas-snow-canvas');
+  const fallingLayer = document.getElementById('xmas-falling-layer');
+  const sleighEl = document.getElementById('xmas-sleigh');
+
+  // 1. Opening Curtain Intro
+  if (intro) {
+    const alreadySeen = sessionStorage.getItem('dabbit_xmas_intro_seen') === '1';
+    if (alreadySeen) {
+      intro.classList.add('is-hidden');
+    } else {
+      let dismissed = false;
+      const dismissIntro = () => {
+        if (dismissed) return;
+        dismissed = true;
+        sessionStorage.setItem('dabbit_xmas_intro_seen', '1');
+        intro.classList.add('is-leaving');
+        setTimeout(() => intro.classList.add('is-hidden'), 900);
+      };
+
+      intro.addEventListener('click', dismissIntro);
+      setTimeout(dismissIntro, 2300);
+    }
+  }
+
+  // 2. Click Sparkle Burst
+  const sparkleColors = ['#f3d285', '#ffffff', '#e23c58', '#ffe7ad'];
+  document.addEventListener('click', (e) => {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const x = e.clientX;
+    const y = e.clientY;
+    if (!x && !y) return;
+
+    const count = 10;
+    for (let i = 0; i < count; i++) {
+      const dot = document.createElement('span');
+      dot.className = 'xmas-sparkle';
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+      const dist = 22 + Math.random() * 36;
+      const color = sparkleColors[i % sparkleColors.length];
+      dot.style.left = x + 'px';
+      dot.style.top = y + 'px';
+      dot.style.background = color;
+      dot.style.boxShadow = `0 0 8px ${color}`;
+      dot.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+      dot.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
+      document.body.appendChild(dot);
+      setTimeout(() => dot.remove(), 760);
+    }
+  });
+
+  // 3. Falling Gifts, Snowflakes & Stars Layer
+  const FALL_SYMBOLS = ['🎁', '❄️', '🎁', '✦', '🎄', '❅', '🎁', '🔔'];
+  function spawnFallingItem() {
+    if (!fallingLayer || document.hidden) return;
+    if (fallingLayer.childElementCount > 36) return;
+
+    const item = document.createElement('span');
+    item.className = 'xmas-fall-item';
+    const inner = document.createElement('span');
+    inner.className = 'xmas-fall-item-inner';
+
+    const symbol = FALL_SYMBOLS[Math.floor(Math.random() * FALL_SYMBOLS.length)];
+    inner.textContent = symbol;
+
+    const isGift = symbol === '🎁';
+    const size = isGift ? (18 + Math.random() * 14) : (12 + Math.random() * 12);
+    const dur = 8.5 + Math.random() * 4.5;
+    const drift = (Math.random() - 0.5) * 110;
+
+    item.style.setProperty('--x', (Math.random() * 96 + 2).toFixed(1) + '%');
+    item.style.setProperty('--sz', size.toFixed(0) + 'px');
+    item.style.setProperty('--dur', dur.toFixed(2) + 's');
+    item.style.setProperty('--drift', drift.toFixed(0) + 'px');
+    item.style.setProperty('--alpha', isGift ? '0.95' : '0.78');
+    item.style.setProperty('--sway-dur', (2.2 + Math.random() * 2).toFixed(2) + 's');
+    item.style.setProperty('--rot-a', (-18 - Math.random() * 12).toFixed(0) + 'deg');
+    item.style.setProperty('--rot-b', (18 + Math.random() * 12).toFixed(0) + 'deg');
+
+    if (symbol === '✦') {
+      inner.style.color = '#f3d285';
+    } else if (symbol === '❄️' || symbol === '❅') {
+      inner.style.color = '#eef6ff';
+    }
+
+    item.appendChild(inner);
+    fallingLayer.appendChild(item);
+    setTimeout(() => item.remove(), dur * 1000 + 200);
+  }
+
+  if (fallingLayer && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    for (let i = 0; i < 8; i++) {
+      setTimeout(spawnFallingItem, i * 260);
+    }
+    setInterval(spawnFallingItem, 750);
+  }
+
+  // 4. Santa Sleigh Flying Across
+  function launchSleigh() {
+    if (!sleighEl || document.hidden) return;
+    sleighEl.classList.remove('is-flying');
+    void sleighEl.offsetWidth;
+    sleighEl.classList.add('is-flying');
+  }
+  if (sleighEl && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    setTimeout(launchSleigh, 3400);
+    setInterval(launchSleigh, 22000);
+  }
+
+  // 5. Canvas Snowfall + Warm Bokeh Embers
+  if (!canvas || !canvas.getContext) return;
+  const ctx = canvas.getContext('2d');
+  let width = 0;
+  let height = 0;
+  let particles = [];
+
+  function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function createParticles() {
+    const count = width < 768 ? 38 : 68;
+    particles = Array.from({ length: count }, (_, idx) => {
+      const isBokeh = idx % 7 === 0;
+      return {
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: isBokeh ? (2.5 + Math.random() * 3.5) : (1.1 + Math.random() * 2.4),
+        vy: isBokeh ? (0.35 + Math.random() * 0.45) : (0.55 + Math.random() * 1.15),
+        vx: (Math.random() - 0.5) * 0.35,
+        swayAmp: 0.25 + Math.random() * 0.55,
+        swayPhase: Math.random() * Math.PI * 2,
+        alpha: isBokeh ? (0.16 + Math.random() * 0.24) : (0.35 + Math.random() * 0.5),
+        isBokeh
+      };
+    });
+  }
+
+  function tick() {
+    if (document.hidden) {
+      requestAnimationFrame(tick);
+      return;
+    }
+
+    ctx.clearRect(0, 0, width, height);
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      p.swayPhase += 0.015;
+      p.x += p.vx + Math.sin(p.swayPhase) * p.swayAmp;
+      p.y += p.vy;
+
+      if (p.y > height + 10) {
+        p.y = -10;
+        p.x = Math.random() * width;
+      }
+      if (p.x > width + 10) p.x = -10;
+      if (p.x < -10) p.x = width + 10;
+
+      ctx.beginPath();
+      if (p.isBokeh) {
+        const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 2.2);
+        grad.addColorStop(0, `rgba(243, 210, 133, ${p.alpha})`);
+        grad.addColorStop(1, 'rgba(243, 210, 133, 0)');
+        ctx.fillStyle = grad;
+        ctx.arc(p.x, p.y, p.r * 2.2, 0, Math.PI * 2);
+      } else {
+        ctx.fillStyle = `rgba(244, 239, 232, ${p.alpha})`;
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      }
+      ctx.fill();
+    }
+
+    requestAnimationFrame(tick);
+  }
+
+  resizeCanvas();
+  createParticles();
+  window.addEventListener('resize', () => {
+    resizeCanvas();
+    createParticles();
+  });
+
+  if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    requestAnimationFrame(tick);
+  }
+})();
