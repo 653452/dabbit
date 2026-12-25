@@ -1191,7 +1191,7 @@
         <label for="login-password">Mật khẩu</label>
         <input type="password" id="login-password" placeholder="Nhập mật khẩu..." autofocus autocomplete="current-password" />
       </div>
-      <div id="login-error" class="login-error">❌ Mật khẩu không đúng. Thử lại.</div>
+      <div id="login-error" class="login-error">❌ Sai mật khẩu.</div>
       <div id="login-lockout" class="login-error" style="color:var(--warning);"></div>
       <button type="submit" id="login-submit-btn" class="btn btn-primary" style="width:100%;justify-content:center;margin-top:10px;">
         Đăng nhập →
@@ -1215,7 +1215,7 @@
         <div class="brand">DABBIT</div>
         <span class="badge badge-accent" style="font-size:9px;padding:2px 6px;">v2.2</span>
       </div>
-      <div class="brand-sub">Admin Panel · Unlimited Storage</div>
+      <div class="brand-sub">Admin Panel</div>
     </div>
     <div class="adm-nav">
       <div class="adm-nav-item active" data-panel="dashboard">
@@ -1226,9 +1226,6 @@
       </div>
       <div class="adm-nav-item" data-panel="portfolio">
         <span class="adm-nav-icon">📷</span> Portfolio
-      </div>
-      <div class="adm-nav-item" data-panel="featured">
-        <span class="adm-nav-icon">⭐</span> Featured Stories
       </div>
       <div class="adm-nav-item" data-panel="pricing">
         <span class="adm-nav-icon">💰</span> Bảng giá
@@ -1257,18 +1254,15 @@
           <span></span><span></span><span></span>
         </button>
         <div class="adm-topbar-title" id="topbar-title">Dashboard</div>
-        <span class="badge badge-accent" style="font-size:10px;padding:3px 8px;">v2.2 (Đã fix 5MB)</span>
       </div>
       <div class="adm-topbar-actions">
-        <button class="btn btn-outline btn-sm" onclick="resetToDefaults()" title="Reset về mặc định">↺ Reset</button>
-        <button class="btn btn-outline btn-sm" onclick="window.open('/','_blank')" title="Xem trang chính">👁 Preview</button>
+        <button class="btn btn-outline btn-sm" onclick="window.open('/','_blank')" title="Xem trang chính">👁 Xem web</button>
         <button class="btn btn-primary btn-sm" onclick="saveAllData()">💾 Lưu tất cả</button>
         <!-- Mobile "⋯" overflow menu -->
         <button class="topbar-more-btn" id="topbar-more-btn" onclick="toggleTopbarMenu()" title="Thêm">⋯</button>
         <div class="topbar-actions-dropdown" id="topbar-dropdown">
           <button class="btn btn-primary btn-sm" onclick="saveAllData();closeTopbarMenu()">💾 Lưu tất cả</button>
-          <button class="btn btn-outline btn-sm" onclick="window.open('/','_blank');closeTopbarMenu()">👁 Preview</button>
-          <button class="btn btn-outline btn-sm" onclick="resetToDefaults();closeTopbarMenu()">↺ Reset</button>
+          <button class="btn btn-outline btn-sm" onclick="window.open('/','_blank');closeTopbarMenu()">👁 Xem web</button>
         </div>
       </div>
     </div>
@@ -1290,11 +1284,6 @@
             <div class="stat-desc">Ảnh portfolio</div>
           </div>
           <div class="stat-card">
-            <div class="stat-label">Featured</div>
-            <div class="stat-value">3</div>
-            <div class="stat-desc">Story cards</div>
-          </div>
-          <div class="stat-card">
             <div class="stat-label">Gói dịch vụ</div>
             <div class="stat-value" id="stat-packages">—</div>
             <div class="stat-desc">Giá hiện tại</div>
@@ -1306,8 +1295,6 @@
           <button class="btn btn-outline" onclick="navigateTo('portfolio')">📷 Quản lý Portfolio</button>
           <button class="btn btn-outline" onclick="navigateTo('pricing')">💰 Cập nhật giá</button>
           <button class="btn btn-outline" onclick="navigateTo('content')">✏️ Sửa tiêu đề</button>
-          <button class="btn btn-outline" onclick="optimizeAllStoredImages()" title="Tự động nén lại toàn bộ ảnh hiện có để giải phóng bộ nhớ">⚡ Giải phóng bộ nhớ ảnh</button>
-          <button class="btn btn-outline" onclick="cleanOldLocalStorageCache()" title="Xóa bộ nhớ đệm cũ trong localStorage">🧹 Dọn sạch bộ nhớ đệm</button>
         </div>
 
         <div class="dash-notice">
@@ -1384,19 +1371,6 @@
           </div>
 
           <div class="port-images-grid" id="port-images-grid">
-            <!-- Populated by JS -->
-          </div>
-        </div>
-      </div>
-
-      <!-- ─── FEATURED STORIES PANEL ─── -->
-      <div class="adm-panel" id="panel-featured">
-        <div class="card">
-          <div class="card-title">⭐ Featured Stories</div>
-          <p style="font-size:12px;color:var(--text-muted);margin-bottom:18px;">
-            Quản lý 3 card nổi bật trên trang chủ.
-          </p>
-          <div class="feat-cards-grid" id="feat-cards-grid">
             <!-- Populated by JS -->
           </div>
         </div>
@@ -1544,7 +1518,6 @@
             <div style="display:flex;gap:10px;flex-wrap:wrap;">
               <button class="btn btn-outline" onclick="exportData()">📤 Xuất JSON</button>
               <button class="btn btn-outline" onclick="document.getElementById('import-file').click()">📥 Nhập JSON</button>
-              <button class="btn btn-outline" onclick="optimizeAllStoredImages()">⚡ Tối ưu giải phóng bộ nhớ ảnh</button>
               <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)" />
             </div>
           </div>
@@ -1977,7 +1950,7 @@ async function handleLogin(e) {
       const left = MAX_ATTEMPTS - attempts;
       document.getElementById('login-error').classList.add('visible');
       document.getElementById('login-error').innerHTML =
-        `❌ Mật khẩu không đúng. Còn <strong>${left}</strong> lần thử.`;
+        `❌ Sai mật khẩu (còn <strong>${left}</strong> lần)`;
       document.getElementById('login-lockout').textContent = '';
     }
   }
@@ -2003,7 +1976,7 @@ function startLockoutTimer() {
 function showLockout(remainingMs) {
   const secs = Math.ceil(remainingMs / 1000);
   const el   = document.getElementById('login-lockout');
-  el.textContent = `⏳ Quá nhiều lần thử sai. Vui lòng đợi ${secs}s.`;
+  el.textContent = `⏳ Thử lại sau ${secs}s`;
   el.classList.add('visible');
   document.getElementById('login-submit-btn').disabled = true;
   document.getElementById('login-error').classList.remove('visible');
@@ -2389,7 +2362,7 @@ function compressDataUrl(dataUrl, maxDim = 1200, quality = 0.76, targetMaxKB = 1
  * Tự động tối ưu và nén lại toàn bộ ảnh đang lưu để giải phóng bộ nhớ
  */
 async function optimizeAllStoredImages() {
-  showToast('⚡ Đang quét và tối ưu lại toàn bộ ảnh để giải phóng bộ nhớ...', 'warning');
+  showToast('⏳ Đang nén ảnh...', 'warning');
   let count = 0;
   const beforeLen = JSON.stringify(adminData).length;
 
@@ -2430,10 +2403,10 @@ async function optimizeAllStoredImages() {
   const afterLen = JSON.stringify(adminData).length;
   const savedKB = Math.round((beforeLen - afterLen) / 1024);
   renderAll();
-  await safeSaveData(`⚡ Đã tối ưu ${count} ảnh! Tiết kiệm ${savedKB} KB bộ nhớ.`);
+  await safeSaveData(`✅ Đã nén ${count} ảnh (-${savedKB} KB)`);
 }
 
-async function safeSaveData(successMsg = '💾 Đã lưu thay đổi!') {
+async function safeSaveData(successMsg = '✅ Đã lưu') {
   ensurePortfolioFolders();
   syncPortfolioFromFolders();
 
@@ -2441,12 +2414,10 @@ async function safeSaveData(successMsg = '💾 Đã lưu thay đổi!') {
   await saveToIDB(STORAGE_KEY, adminData);
 
   // 2. Thử lưu vào localStorage (nếu dữ liệu < 3.5MB; nếu lớn hơn thì lưu IndexedDB + Cloud để tránh nghẽn 5MB)
-  let localSaved = false;
   const jsonStr = JSON.stringify(adminData);
   if (jsonStr.length < 3.5 * 1024 * 1024) {
     try {
       localStorage.setItem(STORAGE_KEY, jsonStr);
-      localSaved = true;
     } catch (err) {
       console.warn('localStorage đầy, đã chuyển sang lưu an toàn trong IndexedDB:', err);
       try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
@@ -2458,23 +2429,24 @@ async function safeSaveData(successMsg = '💾 Đã lưu thay đổi!') {
   updateDashboard();
 
   // 3. Đồng bộ trực tiếp lên Cloud (Firebase Realtime Database) cho MỌI người dùng
-  showToast('☁️ Đang đồng bộ lên Cloud...', 'warning');
+  const pendingToast = showToast('⏳ Đang lưu...', 'warning', 10000);
   try {
     const res = await fetch(FIREBASE_DB_URL, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(adminData)
     });
+    if (pendingToast) pendingToast.remove();
     if (res.ok) {
-      const extraMsg = !localSaved ? ' (Đã lưu Cloud & IndexedDB an toàn)' : '';
-      showToast((successMsg ? successMsg + ' (Đã đồng bộ toàn bộ người xem)' : '✅ Đã lưu và đồng bộ cloud!') + extraMsg);
+      showToast(successMsg || '✅ Đã lưu');
       return true;
     } else {
-      showToast('⚠️ Đã lưu trên máy nhưng chưa thể đồng bộ cloud: ' + res.statusText, 'warning');
+      showToast('⚠️ Lưu máy, lỗi cloud', 'warning');
       return false;
     }
   } catch (cloudErr) {
-    showToast('⚠️ Không thể kết nối Cloud (kiểm tra mạng): ' + cloudErr.message, 'warning');
+    if (pendingToast) pendingToast.remove();
+    showToast('⚠️ Lưu máy, mất kết nối cloud', 'warning');
     return false;
   }
 }
@@ -2483,16 +2455,16 @@ async function cleanOldLocalStorageCache() {
   try {
     localStorage.removeItem(STORAGE_KEY);
     await saveToIDB(STORAGE_KEY, adminData);
-    showToast('🧹 Đã dọn sạch bộ nhớ đệm localStorage! Dữ liệu được lưu trong IndexedDB & Cloud.');
+    showToast('🧹 Đã dọn bộ nhớ đệm');
     updateDashboard();
   } catch (e) {
-    showToast('❌ Lỗi: ' + e.message, 'error');
+    showToast('❌ Lỗi dọn cache', 'error');
   }
 }
 
 function saveAllData() {
   collectAllForms();
-  safeSaveData('✅ Đã lưu tất cả thay đổi!');
+  safeSaveData('✅ Đã lưu');
 }
 
 function collectAllForms() {
@@ -2504,7 +2476,7 @@ function collectAllForms() {
 }
 
 function resetToDefaults() {
-  if (!confirm('⚠️ Reset tất cả về mặc định? Mọi thay đổi sẽ mất!')) return;
+  if (!confirm('Reset tất cả về mặc định?')) return;
   localStorage.removeItem(STORAGE_KEY);
   adminData = JSON.parse(JSON.stringify(DEFAULT_DATA));
   currentFolderId = 'all';
@@ -2512,7 +2484,7 @@ function resetToDefaults() {
   ensurePortfolioFolders();
   syncPortfolioFromFolders();
   renderAll();
-  showToast('↺ Đã reset về mặc định', 'warning');
+  showToast('↺ Đã reset', 'warning');
   updateDashboard();
 }
 
@@ -2523,7 +2495,7 @@ function exportData() {
   a.href = URL.createObjectURL(blob);
   a.download = 'dabbit_admin_data.json';
   a.click();
-  showToast('📤 Đã xuất file JSON');
+  showToast('📤 Đã xuất JSON');
 }
 
 function importData(event) {
@@ -2539,9 +2511,9 @@ function importData(event) {
       ensurePortfolioFolders();
       syncPortfolioFromFolders();
       renderAll();
-      showToast('📥 Đã nhập dữ liệu thành công!');
+      showToast('📥 Đã nhập JSON');
     } catch(err) {
-      showToast('❌ File JSON không hợp lệ', 'error');
+      showToast('❌ File không hợp lệ', 'error');
     }
   };
   reader.readAsText(file);
@@ -2553,23 +2525,23 @@ async function changePassword() {
   const np = document.getElementById('new-password').value;
   const cp = document.getElementById('confirm-password').value;
 
-  if (!oldPass)     { showToast('❌ Vui lòng nhập mật khẩu hiện tại', 'error'); return; }
+  if (!oldPass)     { showToast('❌ Nhập mật khẩu cũ', 'error'); return; }
   const oldH = await sha256(oldPass);
   if (oldH !== getStoredHash()) {
-    showToast('❌ Mật khẩu hiện tại không chính xác', 'error');
+    showToast('❌ Sai mật khẩu cũ', 'error');
     return;
   }
 
-  if (!np)          { showToast('❌ Mật khẩu mới không được để trống', 'error'); return; }
-  if (np.length < 6){ showToast('❌ Mật khẩu mới phải có ít nhất 6 ký tự', 'error'); return; }
-  if (np !== cp)    { showToast('❌ Mật khẩu xác nhận không khớp', 'error'); return; }
+  if (!np)          { showToast('❌ Nhập mật khẩu mới', 'error'); return; }
+  if (np.length < 6){ showToast('❌ Tối thiểu 6 ký tự', 'error'); return; }
+  if (np !== cp)    { showToast('❌ Mật khẩu không khớp', 'error'); return; }
 
   const hashed = await sha256(np);
   localStorage.setItem(PASS_KEY, hashed);
   document.getElementById('current-password').value = '';
   document.getElementById('new-password').value = '';
   document.getElementById('confirm-password').value = '';
-  showToast('🔑 Đã đổi mật khẩu thành công! (đã mã hoá SHA-256)');
+  showToast('🔑 Đã đổi mật khẩu');
 }
 
 /* ═══════════════════════════════════════════
@@ -2624,17 +2596,18 @@ async function handleHeroUpload(event, idx) {
   const file = event.target.files[0];
   if (!file) return;
 
-  showToast('⏳ Đang tối ưu ảnh Hero cho điện thoại & web...', 'warning');
+  const loadingToast = showToast('⏳ Đang nén ảnh...', 'warning', 10000);
   try {
     const res = await compressImage(file, 1400, 0.78, 120);
+    if (loadingToast) loadingToast.remove();
     document.getElementById(`hero-img-${idx}`).src = res.dataUrl;
     document.getElementById(`hero-img-${idx}`).style.display = '';
     document.getElementById(`hero-path-${idx}`).value = '';
     adminData.hero[idx] = res.dataUrl;
-    showToast(`✅ Slide ${idx+1} đã tải lên và lưu tự động (${res.compressedKB} KB).`);
-    safeSaveData();
+    safeSaveData(`✅ Đã tải Slide ${idx + 1}`);
   } catch (err) {
-    showToast('❌ Không thể xử lý ảnh: ' + err.message, 'error');
+    if (loadingToast) loadingToast.remove();
+    showToast('❌ Lỗi xử lý ảnh', 'error');
   }
 }
 
@@ -2650,13 +2623,13 @@ function collectHeroForm() {
 
 function saveHero() {
   collectHeroForm();
-  safeSaveData('💾 Đã lưu ảnh Hero!');
+  safeSaveData('✅ Đã lưu');
 }
 
 function resetHero() {
   adminData.hero = [...DEFAULT_DATA.hero];
   renderHero();
-  showToast('↺ Đã reset Hero về mặc định', 'warning');
+  showToast('↺ Đã reset', 'warning');
 }
 
 /* ═══════════════════════════════════════════
@@ -2877,13 +2850,6 @@ function renderPortfolio() {
       grid.appendChild(item);
     });
   });
-
-  // Nút thêm ảnh mới
-  const addBtn = document.createElement('div');
-  addBtn.className = 'port-add-btn';
-  addBtn.innerHTML = `<span class="add-icon">＋</span><span>Thêm ảnh mới</span>`;
-  addBtn.onclick = () => openImgModal('portfolio-add', -1);
-  grid.appendChild(addBtn);
 }
 
 /* ── Selection & Batch Move ── */
@@ -2996,7 +2962,7 @@ function moveItemsToFolder(items, targetFolderId) {
 function moveSelectedPhotos() {
   const items = getSelectedItemsList();
   if (!items.length) {
-    showToast('⚠️ Hãy chọn ít nhất 1 ảnh để chuyển.', 'warning');
+    showToast('⚠️ Chưa chọn ảnh', 'warning');
     return;
   }
   const selectEl = document.getElementById('batch-move-folder-select');
@@ -3010,16 +2976,16 @@ function moveSelectedPhotos() {
   renderPortfolio();
 
   if (movedCount > 0) {
-    safeSaveData(`📁 Đã chuyển ${movedCount} ảnh vào thư mục "${targetFolder.name}"!`);
+    safeSaveData(`✅ Đã chuyển ${movedCount} ảnh`);
   } else {
-    showToast('ℹ️ Các ảnh đã ở sẵn trong thư mục này rồi.', 'warning');
+    showToast('Ảnh đã ở thư mục này', 'warning');
   }
 }
 
 function deleteSelectedPhotos() {
   const items = getSelectedItemsList();
   if (!items.length) {
-    showToast('⚠️ Hãy chọn ít nhất 1 ảnh để xóa.', 'warning');
+    showToast('⚠️ Chưa chọn ảnh', 'warning');
     return;
   }
   if (!confirm(`Xóa ${items.length} ảnh đã chọn?`)) return;
@@ -3040,7 +3006,7 @@ function deleteSelectedPhotos() {
   selectionMode = false;
   syncPortfolioFromFolders();
   renderPortfolio();
-  safeSaveData(`🗑️ Đã xóa ${items.length} ảnh đã chọn!`);
+  safeSaveData(`🗑 Đã xóa ${items.length} ảnh`);
 }
 
 /* ── Single & Modal Move ── */
@@ -3070,9 +3036,9 @@ function confirmMoveModal() {
   renderPortfolio();
 
   if (movedCount > 0) {
-    safeSaveData(`📁 Đã chuyển ảnh vào thư mục "${targetFolder.name}"!`);
+    safeSaveData(`✅ Đã chuyển vào "${targetFolder.name}"`);
   } else {
-    showToast('ℹ️ Ảnh đã ở trong thư mục này rồi.', 'warning');
+    showToast('Ảnh đã ở thư mục này', 'warning');
   }
 }
 
@@ -3116,7 +3082,7 @@ function saveFolderModal() {
   const visible = document.getElementById('folder-visible-check').checked;
 
   if (!name) {
-    showToast('❌ Vui lòng nhập tên thư mục', 'error');
+    showToast('❌ Nhập tên thư mục', 'error');
     return;
   }
 
@@ -3156,7 +3122,7 @@ function saveFolderModal() {
   }
 
   renderPortfolio();
-  safeSaveData(`📁 Đã lưu thư mục "${name}"!`);
+  safeSaveData(`✅ Đã lưu "${name}"`);
 }
 
 function toggleActiveFolderVisible() {
@@ -3165,45 +3131,45 @@ function toggleActiveFolderVisible() {
   folder.visible = (folder.visible === false);
   syncPortfolioFromFolders();
   renderPortfolio();
-  safeSaveData(folder.visible ? `👁️ Đã bật hiển thị "${folder.name}" lên trang chủ!` : `🙈 Đã ẩn "${folder.name}" khỏi trang chủ!`);
+  safeSaveData(folder.visible ? `👁 Đã hiện "${folder.name}"` : `🙈 Đã ẩn "${folder.name}"`);
 }
 
 function deleteActiveFolder() {
   const folder = getFolderById(currentFolderId);
   if (!folder) return;
   if (adminData.portfolioFolders.length <= 1) {
-    showToast('⚠️ Cần giữ lại ít nhất 1 thư mục.', 'warning');
+    showToast('⚠️ Cần ít nhất 1 thư mục', 'warning');
     return;
   }
 
   const count = folder.images.length;
   if (count > 0) {
-    const moveOut = confirm(`Thư mục "${folder.name}" đang có ${count} ảnh.\n\nNhấn OK để XÓA thư mục và CHUYỂN ${count} ảnh sang thư mục khác.\n(Nhấn Hủy nếu không muốn xóa.)`);
+    const moveOut = confirm(`Xóa "${folder.name}" và chuyển ${count} ảnh sang thư mục khác?`);
     if (!moveOut) return;
     const fallback = adminData.portfolioFolders.find(f => f.id !== folder.id);
     if (fallback) {
       fallback.images.push(...folder.images);
     }
   } else {
-    if (!confirm(`Xóa thư mục trống "${folder.name}"?`)) return;
+    if (!confirm(`Xóa thư mục "${folder.name}"?`)) return;
   }
 
   adminData.portfolioFolders = adminData.portfolioFolders.filter(f => f.id !== folder.id);
   currentFolderId = 'all';
   syncPortfolioFromFolders();
   renderPortfolio();
-  safeSaveData(`🗑️ Đã xóa thư mục "${folder.name}"!`);
+  safeSaveData(`🗑 Đã xóa "${folder.name}"`);
 }
 
 function deletePortfolioImgFromFolder(folderId, imgIdx) {
   const folder = getFolderById(folderId);
   if (!folder || !folder.images || !folder.images[imgIdx]) return;
-  if (!confirm('Xóa ảnh này khỏi thư mục?')) return;
+  if (!confirm('Xóa ảnh này?')) return;
 
   folder.images.splice(imgIdx, 1);
   syncPortfolioFromFolders();
   renderPortfolio();
-  safeSaveData('🗑️ Đã xóa ảnh!');
+  safeSaveData('🗑 Đã xóa ảnh');
 }
 
 function collectPortfolioForm() {
@@ -3211,7 +3177,7 @@ function collectPortfolioForm() {
 }
 
 function savePortfolio() {
-  safeSaveData('💾 Đã lưu Portfolio & Thư mục thành công!');
+  safeSaveData('✅ Đã lưu');
 }
 
 function resetPortfolio() {
@@ -3223,7 +3189,7 @@ function resetPortfolio() {
   ensurePortfolioFolders();
   syncPortfolioFromFolders();
   renderPortfolio();
-  showToast('↺ Đã reset Portfolio & Thư mục về mặc định', 'warning');
+  showToast('↺ Đã reset', 'warning');
 }
 
 /* ═══════════════════════════════════════════
@@ -3231,6 +3197,7 @@ function resetPortfolio() {
 ═══════════════════════════════════════════ */
 function renderFeatured() {
   const grid = document.getElementById('feat-cards-grid');
+  if (!grid) return;
   grid.innerHTML = '';
   (adminData.featured || []).forEach((card, idx) => {
     const div = document.createElement('div');
@@ -3296,13 +3263,13 @@ function collectFeaturedForm() {
 
 function saveFeatured() {
   collectFeaturedForm();
-  safeSaveData('💾 Đã lưu Featured Stories!');
+  safeSaveData('✅ Đã lưu');
 }
 
 function resetFeatured() {
   adminData.featured = JSON.parse(JSON.stringify(DEFAULT_DATA.featured));
   renderFeatured();
-  showToast('↺ Đã reset Featured về mặc định', 'warning');
+  showToast('↺ Đã reset', 'warning');
 }
 
 /* ═══════════════════════════════════════════
@@ -3411,13 +3378,13 @@ function collectPricingForm() {
 
 function savePricing() {
   collectPricingForm();
-  safeSaveData('💾 Đã lưu Bảng giá!');
+  safeSaveData('✅ Đã lưu');
 }
 
 function resetPricing() {
   adminData.pricing = JSON.parse(JSON.stringify(DEFAULT_DATA.pricing));
   renderPricing();
-  showToast('↺ Đã reset Bảng giá về mặc định', 'warning');
+  showToast('↺ Đã reset', 'warning');
 }
 
 /* ═══════════════════════════════════════════
@@ -3458,13 +3425,13 @@ function collectContentForm() {
 
 function saveContent() {
   collectContentForm();
-  safeSaveData('💾 Đã lưu Tiêu đề & Nội dung!');
+  safeSaveData('✅ Đã lưu');
 }
 
 function resetContent() {
   adminData.content = JSON.parse(JSON.stringify(DEFAULT_DATA.content));
   renderContent();
-  showToast('↺ Đã reset Tiêu đề về mặc định', 'warning');
+  showToast('↺ Đã reset', 'warning');
 }
 
 /* ═══════════════════════════════════════════
@@ -3555,7 +3522,7 @@ async function handleModalFileUpload(event) {
   if (infoEl) {
     infoEl.style.display = 'block';
     infoEl.style.color = 'var(--text-muted)';
-    infoEl.innerHTML = '⏳ Đang tối ưu ảnh cho điện thoại & web...';
+    infoEl.innerHTML = '⏳ Đang nén ảnh...';
   }
 
   try {
@@ -3566,21 +3533,21 @@ async function handleModalFileUpload(event) {
     modalCurrentSrc = res.dataUrl;
 
     if (infoEl) {
-      infoEl.innerHTML = `⚡ Đã tối ưu từ <strong>${res.originalKB} KB</strong> còn <strong>${res.compressedKB} KB</strong> (${res.width}×${res.height}px)`;
+      infoEl.innerHTML = `${res.originalKB} KB → <strong>${res.compressedKB} KB</strong>`;
       infoEl.style.color = 'var(--success)';
     }
   } catch (err) {
-    showToast('❌ Lỗi khi xử lý ảnh: ' + err.message, 'error');
+    showToast('❌ Lỗi xử lý ảnh', 'error');
     if (infoEl) infoEl.style.display = 'none';
   }
 }
 
 function applyModalImage() {
   const finalSrc = modalCurrentSrc;
-  if (!finalSrc) { showToast('❌ Vui lòng chọn ảnh từ máy / điện thoại', 'error'); return; }
+  if (!finalSrc) { showToast('❌ Chưa chọn ảnh', 'error'); return; }
   if (modalCallback) modalCallback(finalSrc);
   closeImgModal();
-  safeSaveData('✅ Đã cập nhật và lưu ảnh!');
+  safeSaveData('✅ Đã cập nhật ảnh');
 }
 
 // Close modal on overlay click
@@ -3636,7 +3603,7 @@ function updateDashboard() {
 /* ═══════════════════════════════════════════
    TOAST NOTIFICATIONS
 ═══════════════════════════════════════════ */
-function showToast(msg, type = 'success') {
+function showToast(msg, type = 'success', duration = 2200) {
   const container = document.getElementById('toast-container');
   const toast = document.createElement('div');
   toast.className = `toast ${type}`;
@@ -3644,9 +3611,10 @@ function showToast(msg, type = 'success') {
   container.appendChild(toast);
   setTimeout(() => {
     toast.style.opacity = '0';
-    toast.style.transition = 'opacity 0.3s';
-    setTimeout(() => toast.remove(), 300);
-  }, 3000);
+    toast.style.transition = 'opacity 0.25s';
+    setTimeout(() => toast.remove(), 250);
+  }, duration);
+  return toast;
 }
 
 /* ═══════════════════════════════════════════
@@ -3774,8 +3742,8 @@ function updateBatchProgress(done, total) {
   document.getElementById('batch-progress-fill').style.width = pct + '%';
   document.getElementById('batch-progress-text').textContent =
     done < total
-      ? `⚡ Đang tối ưu ảnh ${done} / ${total}...`
-      : `✅ Đã tối ưu xong ${done} ảnh!`;
+      ? `Đang nén ${done}/${total}...`
+      : `Xong ${done} ảnh`;
 }
 
 function renderBatchGrid() {
@@ -3854,7 +3822,7 @@ function updateBatchUI() {
 
 function confirmBatchUpload() {
   const readyItems = batchStagedFiles.filter(i => i.status === 'done' && i.dataUrl);
-  if (!readyItems.length) { showToast('❌ Chưa có ảnh nào sẵn sàng để thêm vào thư mục.', 'error'); return; }
+  if (!readyItems.length) { showToast('❌ Chưa có ảnh sẵn sàng', 'error'); return; }
 
   ensurePortfolioFolders();
   const selEl = document.getElementById('batch-folder-select');
@@ -3862,7 +3830,7 @@ function confirmBatchUpload() {
   const targetFolder = getFolderById(targetId);
 
   if (!targetFolder) {
-    showToast('❌ Không tìm thấy thư mục đích.', 'error');
+    showToast('❌ Không thấy thư mục', 'error');
     return;
   }
 
@@ -3872,7 +3840,7 @@ function confirmBatchUpload() {
 
   renderPortfolio();
   closeBatchUploadModal();
-  safeSaveData(`✅ Đã thêm ${readyItems.length} ảnh vào thư mục "${targetFolder.name}"!`);
+  safeSaveData(`✅ Đã thêm ${readyItems.length} ảnh`);
 }
 
 /* ═══════════════════════════════════════════

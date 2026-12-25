@@ -2692,14 +2692,18 @@ function makeImagePinchZoomable(imgEl, containerEl, onNavigate) {
     setTimeout(() => item.remove(), dur * 1000 + 200);
   }
 
+  const FALL_DURATION_MS = 10000;
+  let fallingActive = true;
+  let fallIntervalId = null;
+
   if (fallingLayer && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
     for (let i = 0; i < 8; i++) {
-      setTimeout(spawnFallingItem, i * 260);
+      setTimeout(spawnFallingItem, i * 220);
     }
-    setInterval(spawnFallingItem, 750);
+    fallIntervalId = setInterval(spawnFallingItem, 700);
   }
 
-  // 4. Santa Sleigh Flying Across
+  // 4. Santa Sleigh Flying Across (1 lần trong nhịp 10s đầu)
   function launchSleigh() {
     if (!sleighEl || document.hidden) return;
     sleighEl.classList.remove('is-flying');
@@ -2707,9 +2711,22 @@ function makeImagePinchZoomable(imgEl, containerEl, onNavigate) {
     sleighEl.classList.add('is-flying');
   }
   if (sleighEl && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
-    setTimeout(launchSleigh, 3400);
-    setInterval(launchSleigh, 22000);
+    setTimeout(launchSleigh, 1800);
   }
+
+  // Tự động dừng hiệu ứng rơi sau 10 giây
+  setTimeout(() => {
+    if (fallIntervalId) {
+      clearInterval(fallIntervalId);
+      fallIntervalId = null;
+    }
+    if (fallingLayer) fallingLayer.style.opacity = '0';
+    if (canvas) canvas.style.opacity = '0';
+    setTimeout(() => {
+      fallingActive = false;
+      if (fallingLayer) fallingLayer.innerHTML = '';
+    }, 900);
+  }, FALL_DURATION_MS);
 
   // 5. Canvas Snowfall + Warm Bokeh Embers
   if (!canvas || !canvas.getContext) return;
@@ -2746,6 +2763,10 @@ function makeImagePinchZoomable(imgEl, containerEl, onNavigate) {
   }
 
   function tick() {
+    if (!fallingActive) {
+      ctx.clearRect(0, 0, width, height);
+      return;
+    }
     if (document.hidden) {
       requestAnimationFrame(tick);
       return;
