@@ -30,16 +30,19 @@
       --radius:    12px;
       --radius-sm: 8px;
       --sidebar-w: 220px;
+      --topbar-h:  60px;
       --trans:     0.2s ease;
     }
-    html { font-size: 14px; }
+    html { font-size: 14px; overflow-x: clip; }
     body {
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
       line-height: 1.6;
       min-height: 100vh;
-      overflow-x: hidden;
+      min-height: 100dvh;
+      overflow-x: clip;
+      -webkit-text-size-adjust: 100%;
     }
     a { color: inherit; text-decoration: none; }
     img { max-width: 100%; display: block; }
@@ -80,6 +83,9 @@
       position: fixed; inset: 0; z-index: 9999;
       background: var(--bg);
       display: flex; align-items: center; justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
     }
     #login-overlay.hidden { display: none; }
     .login-card {
@@ -129,7 +135,9 @@
     /* ── SIDEBAR ── */
     .adm-sidebar {
       width: var(--sidebar-w);
-      min-height: 100vh;
+      height: 100vh;
+      height: 100dvh;
+      max-width: 85vw;
       background: var(--surface);
       border-right: 1px solid var(--border);
       display: flex;
@@ -137,7 +145,9 @@
       position: fixed;
       top: 0; left: 0; bottom: 0;
       z-index: 100;
-      transition: transform var(--trans);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      transition: transform var(--trans), visibility var(--trans);
     }
     .adm-sidebar-logo {
       padding: 24px 20px 20px;
@@ -194,31 +204,65 @@
     .adm-main {
       margin-left: var(--sidebar-w);
       flex: 1;
+      min-width: 0;
       min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
+    }
+    .adm-panels-wrap {
+      flex: 1;
+      min-width: 0;
     }
 
     /* ── TOPBAR ── */
     .adm-topbar {
-      background: var(--surface);
+      background: rgba(17, 17, 17, 0.96);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
-      padding: 14px 28px;
+      padding: 12px 28px;
+      min-height: var(--topbar-h);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
       position: sticky; top: 0; z-index: 50;
     }
-    .adm-topbar-title { font-size: 15px; font-weight: 700; color: var(--text); }
-    .adm-topbar-actions { display: flex; gap: 10px; align-items: center; }
+    .adm-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .adm-topbar-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    .adm-topbar-actions { display: flex; gap: 10px; align-items: center; flex-shrink: 0; }
     .hamburger-adm {
       display: none;
-      flex-direction: column; gap: 5px;
-      padding: 4px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      border-radius: var(--radius-sm);
       background: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
     }
+    .hamburger-adm:active { background: var(--surface2); }
     .hamburger-adm span {
-      display: block; width: 22px; height: 2px;
+      display: block; width: 20px; height: 2px;
       background: var(--text); border-radius: 2px;
     }
 
@@ -235,6 +279,7 @@
       border-radius: var(--radius);
       padding: 22px 24px;
       margin-bottom: 20px;
+      min-width: 0;
     }
     .card-title {
       font-size: 13px;
@@ -257,6 +302,8 @@
       letter-spacing: 0.08em; text-transform: uppercase;
       transition: all var(--trans);
       cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
     }
     .btn-primary {
       background: var(--accent);
@@ -277,11 +324,13 @@
     .btn-danger:hover { background: var(--danger); color: #fff; }
     .btn-sm { padding: 6px 12px; font-size: 11px; }
     .btn-icon { padding: 7px; border-radius: 7px; }
+    .btn:disabled { opacity: 0.38; cursor: not-allowed; pointer-events: none; }
 
     /* Toast notifications */
     #toast-container {
       position: fixed; bottom: 24px; right: 24px;
-      z-index: 9999; display: flex; flex-direction: column; gap: 10px;
+      z-index: 10000; display: flex; flex-direction: column; gap: 10px;
+      pointer-events: none;
     }
     .toast {
       background: var(--surface2);
@@ -290,6 +339,8 @@
       border-radius: var(--radius-sm);
       padding: 12px 18px;
       font-size: 13px;
+      max-width: calc(100vw - 32px);
+      overflow-wrap: anywhere;
       animation: slideInRight 0.3s ease;
     }
     .toast.error { border-left-color: var(--danger); }
@@ -300,9 +351,18 @@
     }
 
     /* Section separator */
-    .section-sep { display: flex; align-items: center; gap: 14px; margin: 24px 0 20px; }
-    .section-sep-line { flex: 1; height: 1px; background: var(--border); }
-    .section-sep-text { font-size: 10px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-dim); white-space: nowrap; }
+    .section-sep { display: flex; align-items: center; gap: 12px; margin: 24px 0 20px; }
+    .section-sep-line { flex: 1; min-width: 16px; height: 1px; background: var(--border); }
+    .section-sep-text {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      text-align: center;
+      overflow-wrap: anywhere;
+      max-width: 100%;
+    }
 
     /* Image preview box */
     .img-preview-box {
@@ -450,23 +510,75 @@
       grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
       gap: 14px;
     }
+    .port-toolbar-actions {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      align-items: stretch;
+    }
+    .port-upload-btn {
+      flex: 1;
+      min-width: 200px;
+      background: var(--accent-dim);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 11px 16px;
+      min-height: 46px;
+      touch-action: manipulation;
+    }
+    .port-select-btn {
+      padding: 11px 14px;
+      min-height: 46px;
+      flex-shrink: 0;
+      white-space: nowrap;
+      justify-content: center;
+    }
     .port-img-item {
       background: var(--surface2);
-      border: 1px solid var(--border);
+      border: 2px solid var(--border);
       border-radius: var(--radius-sm);
       overflow: hidden;
       position: relative;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .port-img-thumb-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      background: var(--surface3);
     }
     .port-img-thumb {
-      width: 100%; height: 140px;
-      object-fit: cover; display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      display: block;
     }
     .port-img-actions {
-      padding: 8px;
-      display: flex; gap: 6px; align-items: center;
+      padding: 6px;
+      display: flex;
+      gap: 5px;
+      align-items: center;
       justify-content: space-between;
+      border-top: 1px solid rgba(255,255,255,0.04);
     }
-    .port-img-actions .btn { flex: 1; justify-content: center; }
+    .port-img-actions .btn {
+      flex: 1;
+      min-width: 0;
+      height: 34px;
+      min-height: 34px;
+      padding: 0;
+      font-size: 13px;
+      justify-content: center;
+      border-radius: 6px;
+    }
+    .port-img-actions .btn-danger {
+      border-color: rgba(229, 115, 115, 0.55);
+    }
     .port-add-btn {
       border: 2px dashed var(--border);
       border-radius: var(--radius-sm);
@@ -595,6 +707,9 @@
       align-items: center;
       gap: 7px;
       padding: 7px 12px;
+      min-height: 36px;
+      max-width: 100%;
+      min-width: 0;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
       background: var(--surface3);
@@ -602,9 +717,64 @@
       font-size: 12px;
       font-weight: 500;
       cursor: pointer;
-      transition: all var(--trans);
+      transition: background var(--trans), border-color var(--trans), color var(--trans);
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .folder-chip-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+    .folder-drag-handle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      line-height: 1;
+      color: var(--text-dim);
+      padding: 4px 4px 4px 0;
+      margin: -4px 0 -4px -2px;
+      flex-shrink: 0;
+      cursor: grab;
+      touch-action: none;
+      -webkit-user-select: none;
       user-select: none;
     }
+    .folder-chip.active .folder-drag-handle { color: var(--accent2); }
+    .folder-chips.is-reordering {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .folder-chip.is-dragging-placeholder {
+      border-style: dashed !important;
+      border-color: var(--accent) !important;
+      background: var(--accent-dim) !important;
+      opacity: 0.42 !important;
+    }
+    .folder-chip.folder-chip-ghost,
+    .folder-chip.active.folder-chip-ghost {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 2000;
+      pointer-events: none;
+      margin: 0;
+      background: #23201b;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+      opacity: 0.96;
+      transform-origin: center center;
+      will-change: transform;
+      cursor: grabbing;
+    }
+    .folder-chip-ghost .folder-drag-handle { color: var(--accent); }
     .folder-chip:hover {
       border-color: var(--accent2);
       color: var(--text);
@@ -625,6 +795,7 @@
       border-radius: 99px;
       background: rgba(255,255,255,0.08);
       color: var(--text-muted);
+      flex-shrink: 0;
     }
     .folder-chip.active .folder-chip-count {
       background: var(--accent);
@@ -656,6 +827,8 @@
       gap: 10px;
       flex-wrap: wrap;
       font-size: 12px;
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
     .folder-toolbar-left select {
       width: auto;
@@ -666,6 +839,14 @@
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
+      align-items: center;
+    }
+    @keyframes folderChipPulse {
+      0%   { box-shadow: 0 0 0 0 rgba(232, 213, 183, 0.55); transform: scale(1.03); }
+      100% { box-shadow: 0 0 0 8px rgba(232, 213, 183, 0); transform: scale(1); }
+    }
+    .folder-chip.just-moved {
+      animation: folderChipPulse 0.45s ease-out;
     }
     .batch-action-bar {
       background: linear-gradient(135deg, rgba(232,213,183,0.12), rgba(24,24,24,0.98));
@@ -679,11 +860,18 @@
       gap: 10px;
       flex-wrap: wrap;
       position: sticky;
-      top: 62px;
+      top: var(--topbar-h);
       z-index: 40;
       backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
     }
     .batch-action-bar.hidden { display: none; }
+    .batch-action-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
     .batch-action-controls {
       display: flex;
       align-items: center;
@@ -693,18 +881,19 @@
     .batch-action-controls select {
       width: auto;
       min-width: 190px;
+      max-width: 100%;
       padding: 6px 10px;
       font-size: 12px;
     }
     .port-img-item.selectable { cursor: pointer; }
     .port-img-item.selected {
-      border: 2px solid var(--accent);
+      border-color: var(--accent);
       box-shadow: 0 0 0 2px rgba(232,213,183,0.28);
     }
     .port-select-check {
       position: absolute;
-      top: 8px;
-      right: 8px;
+      top: 6px;
+      right: 6px;
       width: 24px;
       height: 24px;
       border-radius: 50%;
@@ -726,13 +915,16 @@
     }
     .item-folder-badge {
       position: absolute;
-      bottom: 46px;
+      bottom: 6px;
       left: 6px;
-      right: 6px;
+      max-width: calc(100% - 12px);
+      width: fit-content;
       background: rgba(0,0,0,0.72);
       backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
       color: #e8e8e8;
       font-size: 10px;
+      line-height: 1.4;
       padding: 2px 7px;
       border-radius: 4px;
       white-space: nowrap;
@@ -741,11 +933,18 @@
       pointer-events: none;
       z-index: 2;
     }
-    @media (max-width: 430px) {
-      .folder-section { padding: 12px; }
-      .folder-chip { padding: 6px 10px; font-size: 11px; }
-      .batch-action-bar { top: 54px; padding: 10px 12px; }
-      .batch-action-controls select { width: 100%; }
+    .select-with-btn {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .select-with-btn select {
+      flex: 1;
+      min-width: 0;
+    }
+    .select-with-btn .btn {
+      flex-shrink: 0;
+      white-space: nowrap;
     }
 
     /* ═══════════════════════════════════════════
@@ -772,7 +971,7 @@
     .pkg-list { }
     .pkg-list-item {
       display: grid;
-      grid-template-columns: 1fr auto;
+      grid-template-columns: minmax(0, 1fr) 130px 36px;
       gap: 10px;
       align-items: center;
       margin-bottom: 10px;
@@ -781,10 +980,22 @@
       border-radius: var(--radius-sm);
       padding: 10px 12px;
     }
-    .pkg-list-item input { margin: 0; }
-    .pkg-list-item .price-input { width: 130px; }
-    .pkg-list-item .delete-pkg { color: var(--text-dim); transition: color var(--trans); padding: 4px; flex-shrink: 0; }
-    .pkg-list-item .delete-pkg:hover { color: var(--danger); }
+    .pkg-list-item input { margin: 0; min-width: 0; }
+    .pkg-list-item .price-input { width: 100%; }
+    .pkg-list-item .delete-pkg {
+      color: var(--text-dim);
+      transition: color var(--trans), border-color var(--trans);
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      touch-action: manipulation;
+    }
+    .pkg-list-item .delete-pkg:hover { color: var(--danger); border-color: rgba(229,115,115,0.4); }
     .includes-list-item {
       display: flex; align-items: center; gap: 8px;
       background: var(--surface2);
@@ -793,19 +1004,32 @@
       padding: 8px 12px;
       margin-bottom: 8px;
     }
-    .includes-list-item input { flex: 1; }
-    .includes-list-item .delete-inc { color: var(--text-dim); transition: color var(--trans); padding: 4px; }
-    .includes-list-item .delete-inc:hover { color: var(--danger); }
+    .includes-list-item input { flex: 1; min-width: 0; }
+    .includes-list-item .delete-inc {
+      color: var(--text-dim);
+      transition: color var(--trans), border-color var(--trans);
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      touch-action: manipulation;
+    }
+    .includes-list-item .delete-inc:hover { color: var(--danger); border-color: rgba(229,115,115,0.4); }
 
     /* ═══════════════════════════════════════════
        SETTINGS PANEL
     ═══════════════════════════════════════════ */
-    .settings-group { margin-bottom: 24px; }
+    .settings-group { margin-bottom: 24px; overflow-wrap: anywhere; }
     .settings-group h3 {
       font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
       text-transform: uppercase; color: var(--text-muted);
       margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
     }
+    .settings-backup-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 
     /* ═══════════════════════════════════════════
        OVERLAY for change-image modal
@@ -814,6 +1038,8 @@
       position: fixed; inset: 0; z-index: 500;
       background: rgba(0,0,0,0.75);
       display: flex; align-items: center; justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
       opacity: 0; pointer-events: none; transition: opacity 0.2s;
     }
     .modal-overlay.open { opacity: 1; pointer-events: auto; }
@@ -821,17 +1047,32 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 28px;
-      width: 90%; max-width: 480px;
+      padding: 24px;
+      width: 100%; max-width: 480px;
+      max-height: 90vh;
+      max-height: 90dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       position: relative;
     }
-    .modal-box h3 { font-size: 14px; margin-bottom: 18px; color: var(--accent); }
+    .modal-box h3 { font-size: 14px; margin-bottom: 18px; padding-right: 36px; color: var(--accent); }
     .modal-close {
-      position: absolute; top: 14px; right: 14px;
-      color: var(--text-dim); font-size: 20px;
-      transition: color var(--trans);
+      position: absolute; top: 12px; right: 12px;
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-dim); font-size: 18px; line-height: 1;
+      transition: color var(--trans), background var(--trans);
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
     }
-    .modal-close:hover { color: var(--text); }
+    .modal-close:hover, .modal-close:active { color: var(--text); background: var(--surface2); }
+    .modal-footer-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
 
     /* ═══════════════════════════════════════════
        RESPONSIVE
@@ -851,11 +1092,15 @@
     @media (max-width: 820px) {
       :root { --sidebar-w: 0px; }
       .adm-sidebar {
-        transform: translateX(-220px);
-        width: 220px;
+        transform: translateX(-100%);
+        visibility: hidden;
+        width: 240px;
         box-shadow: 4px 0 24px rgba(0,0,0,0.5);
       }
-      .adm-sidebar.open { transform: translateX(0); }
+      .adm-sidebar.open {
+        transform: translateX(0);
+        visibility: visible;
+      }
       .adm-main { margin-left: 0; }
       .hamburger-adm { display: flex; }
       .hero-slides-grid { grid-template-columns: 1fr; }
@@ -865,97 +1110,172 @@
       .album-cover-card { flex-direction: column; align-items: stretch; }
       .cover-thumb-wrap { width: 100%; height: 180px; }
       .dashboard-grid { grid-template-columns: 1fr 1fr; }
-      .port-images-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+      .port-images-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+      /* Prevent iOS auto-zoom on input focus on phones & tablets */
+      input, textarea, select { font-size: 16px !important; }
     }
 
-    /* ── iPhone 14 Pro Max & large phones (≤ 430px) ── */
-    @media (max-width: 430px) {
+    /* ── Phones (all widths ≤ 640px, incl. iPhone Pro Max / Android Ultra / landscape) ── */
+    @media (max-width: 640px) {
+      :root { --topbar-h: calc(56px + env(safe-area-inset-top, 0px)); }
       html { font-size: 13px; }
 
-      /* Login card full-width */
-      .login-card { padding: 36px 20px 28px; margin: 0 16px; }
+      /* Login card */
+      .login-card { padding: 36px 20px 28px; }
 
-      /* Topbar compact */
-      .adm-topbar { padding: 10px 14px; gap: 8px; }
+      /* Topbar — keep sticky! */
+      .adm-topbar {
+        position: sticky;
+        top: 0;
+        padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+        gap: 8px;
+      }
+      .adm-topbar-left { gap: 8px; }
       .adm-topbar-title { font-size: 14px; }
       .adm-topbar-actions { gap: 6px; }
-      .adm-topbar-actions .btn-sm { padding: 6px 9px; font-size: 10px; letter-spacing: 0.04em; }
+      .adm-topbar-actions .btn-sm { padding: 0 11px; font-size: 10.5px; letter-spacing: 0.04em; white-space: nowrap; }
 
-      /* Panels */
-      .adm-panel { padding: 14px 12px; }
-      .card { padding: 16px 14px; }
+      /* Panels & Cards */
+      .adm-panel { padding: 14px 12px max(24px, env(safe-area-inset-bottom)); }
+      .card { padding: 16px 14px; margin-bottom: 16px; }
+      .card-title { font-size: 12px; margin-bottom: 14px; }
 
       /* Dashboard */
-      .dashboard-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .dashboard-grid { grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
       .stat-card { padding: 14px 12px; }
+      .stat-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
       .stat-card .stat-value { font-size: 24px; }
-      .dash-actions { gap: 8px; }
-      .dash-actions .btn { flex: 1 1 calc(50% - 4px); justify-content: center; font-size: 11px; padding: 8px 10px; }
+      .dash-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-bottom: 18px;
+      }
+      .dash-actions .btn { width: 100%; justify-content: center; font-size: 11px; padding: 10px 8px; text-align: center; }
 
       /* Sidebar touch-friendly */
-      .adm-nav-item { padding: 13px 20px; font-size: 14px; }
-      .adm-sidebar-footer .logout-btn { font-size: 14px; }
+      .adm-sidebar {
+        padding-top: env(safe-area-inset-top);
+        padding-bottom: env(safe-area-inset-bottom);
+        padding-left: env(safe-area-inset-left);
+      }
+      .adm-nav-item { padding: 13px 20px; min-height: 46px; font-size: 14px; }
+      .adm-sidebar-footer .logout-btn { font-size: 14px; min-height: 42px; }
 
       /* Album cover */
       .album-cover-card { padding: 12px; gap: 12px; }
       .cover-thumb-wrap { height: 160px; }
       .cover-actions { gap: 8px; }
 
-      /* Portfolio grid */
-      .port-images-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
-      .port-img-thumb { height: 120px; }
+      /* Folder section */
+      .folder-section { padding: 12px; }
+      .folder-section-header { flex-direction: column; align-items: stretch; gap: 10px; }
+      .folder-section-header .btn { width: 100%; justify-content: center; min-height: 42px; }
+      .folder-chips { gap: 6px; }
+      .folder-chip { padding: 6px 10px; min-height: 36px; font-size: 11.5px; }
+      .folder-toolbar { flex-direction: column; align-items: stretch; gap: 10px; }
+      .folder-toolbar-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .folder-toolbar-actions .btn { width: 100%; justify-content: center; min-height: 40px; }
+      .folder-toolbar-actions .btn:first-child { grid-column: 1 / -1; }
+
+      /* Portfolio toolbar actions */
+      .port-toolbar-actions { flex-direction: column; gap: 8px; }
+      .port-upload-btn { min-width: 0; width: 100%; min-height: 44px; font-size: 12.5px; padding: 10px 12px; }
+      .port-select-btn { width: 100%; min-height: 42px; padding: 10px 12px; }
+
+      /* Batch action bar */
+      .batch-action-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        padding: 10px 12px;
+      }
+      .batch-action-meta { justify-content: space-between; }
+      .batch-action-meta .btn { min-height: 34px; padding: 6px 10px; font-size: 10.5px; }
+      .batch-action-controls {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        width: 100%;
+      }
+      .batch-action-controls select { grid-column: 1 / -1; width: 100%; min-width: 0; min-height: 42px; }
+      .batch-action-controls .btn { width: 100%; justify-content: center; min-height: 42px; padding: 8px 6px; font-size: 10.5px; }
+
+      /* Portfolio grid: clean 2-col layout with square thumbnails so portraits aren't cropped */
+      .port-images-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .port-img-thumb-wrap { aspect-ratio: 1 / 1; }
       .port-add-btn { height: 154px; }
       .port-cat-tabs { gap: 6px; }
       .port-tab { padding: 6px 12px; font-size: 10px; }
-
-      /* Port img action buttons */
-      .port-img-actions { padding: 6px; gap: 4px; }
-      .port-img-actions .btn { font-size: 9px; padding: 5px 4px; }
+      .port-img-actions { padding: 6px; gap: 5px; }
+      .port-img-actions .btn { height: 36px; min-height: 36px; padding: 0; font-size: 14px; }
+      .item-folder-badge { font-size: 10px; bottom: 6px; left: 6px; max-width: calc(100% - 12px); }
 
       /* Forms */
-      input, textarea, select { font-size: 16px !important; } /* prevent iOS zoom */
       .form-row { grid-template-columns: 1fr; gap: 0; }
 
       /* Pricing */
-      .pkg-list-item { grid-template-columns: 1fr; gap: 8px; }
-      .pkg-list-item .price-input { width: 100%; }
+      .pkg-list-item {
+        grid-template-columns: minmax(0, 1fr) 40px;
+        gap: 8px;
+        padding: 10px;
+      }
+      .pkg-list-item input[data-field="label"] { grid-column: 1; grid-row: 1; }
+      .pkg-list-item .delete-pkg {
+        grid-column: 2;
+        grid-row: 1;
+        width: 40px;
+        height: 40px;
+        border-color: var(--border);
+        background: var(--surface3);
+      }
+      .pkg-list-item .price-input { grid-column: 1 / -1; grid-row: 2; width: 100%; }
+      .includes-list-item { padding: 8px 10px; }
+      .includes-list-item .delete-inc {
+        width: 40px;
+        height: 40px;
+        border-color: var(--border);
+        background: var(--surface3);
+      }
 
-      /* Buttons full-width where needed */
-      .btn { min-height: 44px; } /* iOS tap target */
+      /* Buttons touch target */
+      .btn { min-height: 42px; }
+
+      /* Settings */
+      .settings-backup-actions .btn { flex: 1 1 calc(50% - 5px); justify-content: center; }
 
       /* Modal */
-      .modal-box { width: 95%; padding: 20px 16px; }
+      .modal-overlay { padding: 12px; }
+      .modal-box { padding: 20px 16px max(20px, env(safe-area-inset-bottom)); }
+      .modal-footer-actions .btn { flex: 1; justify-content: center; }
 
       /* Toast */
-      #toast-container { bottom: 16px; right: 12px; left: 12px; }
-      .toast { font-size: 12px; padding: 10px 14px; }
-
-      /* Section sep */
-      .section-sep { margin: 18px 0 14px; }
-
-      /* Batch upload button */
-      .custom-file-btn { padding: 14px 12px; font-size: 13px; min-height: 48px; }
-    }
-
-    /* ── Very small phones (≤ 375px) ── */
-    @media (max-width: 375px) {
-      .dashboard-grid { grid-template-columns: 1fr; }
-      .adm-topbar-actions .btn-sm { padding: 5px 7px; }
-      .dash-actions .btn { flex: 1 1 100%; }
-    }
-
-    /* ── Safe area insets for iPhone notch / Dynamic Island ── */
-    @supports (padding-bottom: env(safe-area-inset-bottom)) {
-      .adm-sidebar {
-        padding-bottom: env(safe-area-inset-bottom);
-      }
-      .adm-topbar {
-        padding-left: max(14px, env(safe-area-inset-left));
-        padding-right: max(14px, env(safe-area-inset-right));
-      }
       #toast-container {
         bottom: max(16px, env(safe-area-inset-bottom));
+        right: 12px;
+        left: 12px;
       }
+      .toast { font-size: 12px; padding: 10px 14px; max-width: 100%; }
+
+      /* Section sep */
+      .section-sep { margin: 18px 0 14px; gap: 10px; }
+      .section-sep-text { font-size: 9.5px; letter-spacing: 0.1em; }
+
+      /* Upload button */
+      .custom-file-btn { padding: 12px; font-size: 13px; min-height: 46px; }
+    }
+
+    /* ── Very small phones (≤ 360px) ── */
+    @media (max-width: 360px) {
+      .dashboard-grid { grid-template-columns: 1fr; }
+      .dash-actions { grid-template-columns: 1fr; }
+      .adm-topbar-actions .btn-sm { padding: 0 8px; font-size: 10px; }
+      .port-images-grid { gap: 8px; }
+      .batch-action-controls { grid-template-columns: 1fr; }
     }
 
     /* ═══════════════════════════════════════════
@@ -963,22 +1283,24 @@
     ═══════════════════════════════════════════ */
     #batch-upload-modal .modal-box {
       max-width: 680px;
-      width: 96%;
+      width: 100%;
       max-height: 90vh;
+      max-height: 90dvh;
       display: flex;
       flex-direction: column;
       padding: 0;
       overflow: hidden;
     }
     .batch-modal-header {
-      padding: 20px 24px 16px;
+      padding: 18px 20px 14px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
       flex-shrink: 0;
     }
-    .batch-modal-header h3 { font-size: 15px; color: var(--accent); margin: 0; }
+    .batch-modal-header h3 { font-size: 15px; color: var(--accent); margin: 0; padding-right: 0; }
     .batch-modal-body {
       flex: 1;
       overflow-y: auto;
@@ -994,6 +1316,12 @@
       gap: 10px;
       flex-shrink: 0;
       flex-wrap: wrap;
+    }
+    .batch-footer-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
     }
     /* Drop zone */
     .batch-dropzone {
@@ -1045,15 +1373,16 @@
     .batch-staged-item .staged-remove {
       position: absolute;
       top: 4px; right: 4px;
-      width: 22px; height: 22px;
+      width: 26px; height: 26px;
       border-radius: 50%;
-      background: rgba(0,0,0,0.75);
+      background: rgba(0,0,0,0.78);
       color: #fff;
       font-size: 12px;
       display: flex; align-items: center; justify-content: center;
       cursor: pointer;
       border: none;
       line-height: 1;
+      touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
     }
     .batch-staged-item .staged-status {
@@ -1106,12 +1435,20 @@
       color: var(--text-muted);
     }
     .batch-count-badge strong { color: var(--accent); }
-    @media (max-width: 430px) {
+    @media (max-width: 640px) {
       .batch-modal-header { padding: 14px 16px 12px; }
       .batch-modal-body   { padding: 14px 16px; }
-      .batch-modal-footer { padding: 12px 16px; }
-      .batch-dropzone { padding: 28px 14px; }
-      .batch-staged-grid { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 8px; }
+      .batch-modal-footer {
+        padding: 12px 16px max(12px, env(safe-area-inset-bottom));
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+      .batch-footer-actions { width: 100%; }
+      .batch-footer-actions #batch-clear-btn { width: 100%; justify-content: center; }
+      .batch-footer-actions .btn:not(#batch-clear-btn) { flex: 1; justify-content: center; }
+      .batch-dropzone { padding: 26px 14px; }
+      .batch-staged-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
     }
 
     /* ── Sidebar backdrop overlay ── */
@@ -1127,14 +1464,19 @@
     .sidebar-backdrop.visible { display: block; }
 
     /* ── iOS scroll smoothness ── */
-    .adm-sidebar, .adm-main > div[style] {
+    .adm-sidebar, .adm-panels-wrap {
       -webkit-overflow-scrolling: touch;
     }
 
     /* ── Topbar overflow actions menu (mobile) ── */
     .topbar-more-btn {
       display: none;
-      padding: 6px 10px;
+      width: 38px;
+      height: 38px;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      flex-shrink: 0;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
       color: var(--text-muted);
@@ -1142,30 +1484,31 @@
       line-height: 1;
       background: transparent;
       cursor: pointer;
+      touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
     }
+    .topbar-more-btn:active { background: var(--surface2); color: var(--text); }
     .topbar-actions-dropdown {
       display: none;
       position: absolute;
       top: calc(100% + 6px);
-      right: 14px;
+      right: 12px;
       background: var(--surface2);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 8px;
       gap: 8px;
       flex-direction: column;
-      min-width: 160px;
+      min-width: 150px;
       z-index: 200;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
     }
     .topbar-actions-dropdown.open { display: flex; }
-    .topbar-actions-dropdown .btn { width: 100%; justify-content: center; }
-    @media (max-width: 430px) {
-      .topbar-more-btn { display: inline-flex; align-items: center; }
-      .adm-topbar-actions .btn-outline { display: none; }
-      .adm-topbar-actions .btn-primary { min-height: 36px; }
-      .adm-topbar { position: relative; }
+    .topbar-actions-dropdown .btn { width: 100%; justify-content: center; white-space: nowrap; }
+    @media (max-width: 640px) {
+      .topbar-more-btn { display: inline-flex; }
+      .adm-topbar-actions > .btn-outline { display: none; }
+      .adm-topbar-actions > .btn-primary { height: 38px; min-height: 38px; }
     }
 
     /* ═══════════════════════════════════════════
@@ -1249,8 +1592,8 @@
 
     <!-- TOPBAR -->
     <div class="adm-topbar">
-      <div style="display:flex;align-items:center;gap:12px;">
-        <button class="hamburger-adm" id="hamburger-adm" onclick="toggleSidebar()">
+      <div class="adm-topbar-left">
+        <button class="hamburger-adm" id="hamburger-adm" onclick="toggleSidebar()" aria-label="Mở menu">
           <span></span><span></span><span></span>
         </button>
         <div class="adm-topbar-title" id="topbar-title">Dashboard</div>
@@ -1259,16 +1602,15 @@
         <button class="btn btn-outline btn-sm" onclick="window.open('/','_blank')" title="Xem trang chính">👁 Xem web</button>
         <button class="btn btn-primary btn-sm" onclick="saveAllData()">💾 Lưu tất cả</button>
         <!-- Mobile "⋯" overflow menu -->
-        <button class="topbar-more-btn" id="topbar-more-btn" onclick="toggleTopbarMenu()" title="Thêm">⋯</button>
+        <button class="topbar-more-btn" id="topbar-more-btn" onclick="toggleTopbarMenu()" title="Thêm" aria-label="Thêm tùy chọn">⋯</button>
         <div class="topbar-actions-dropdown" id="topbar-dropdown">
-          <button class="btn btn-primary btn-sm" onclick="saveAllData();closeTopbarMenu()">💾 Lưu tất cả</button>
           <button class="btn btn-outline btn-sm" onclick="window.open('/','_blank');closeTopbarMenu()">👁 Xem web</button>
         </div>
       </div>
     </div>
 
     <!-- PANELS CONTAINER -->
-    <div style="flex:1; overflow-y: auto;">
+    <div class="adm-panels-wrap">
 
       <!-- ─── DASHBOARD ─── -->
       <div class="adm-panel active" id="panel-dashboard">
@@ -1326,7 +1668,7 @@
               <div>
                 <div class="folder-section-title">📁 Danh sách Thư mục ảnh</div>
                 <div style="font-size:11px;color:var(--text-dim);margin-top:2px;">
-                  Tạo thư mục chứa ảnh — mỗi thư mục đang bật hiển thị sẽ xuất hiện trực tiếp trên trang chính thức.
+                  Thứ tự từ trái sang phải là thứ tự trên web — kéo thả thư mục (nhấn giữ hoặc kéo biểu tượng ⠿) để sắp xếp, hoặc chạm vào để chỉnh sửa.
                 </div>
               </div>
               <button type="button" class="btn btn-primary btn-sm" onclick="openFolderModal('create')">+ Tạo thư mục</button>
@@ -1346,22 +1688,23 @@
           </div>
 
           <!-- Nút Tải ảnh nhanh & Chọn nhiều -->
-          <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center;">
-            <button class="custom-file-btn" onclick="openBatchUploadModal()"
-              style="flex:1;min-width:200px;background:var(--accent-dim);border:1px solid var(--accent);color:var(--accent);padding:11px 16px;min-height:46px;">
+          <div class="port-toolbar-actions">
+            <button type="button" class="custom-file-btn port-upload-btn" onclick="openBatchUploadModal()">
               <span>📱 Tải ảnh lên (1 hoặc nhiều ảnh)</span>
             </button>
-            <button class="btn btn-outline btn-sm" id="toggle-select-btn" onclick="toggleSelectionMode()" style="padding:11px 14px;">
+            <button type="button" class="btn btn-outline btn-sm port-select-btn" id="toggle-select-btn" onclick="toggleSelectionMode()">
               ☑️ Chọn nhiều ảnh
             </button>
           </div>
 
           <!-- Thanh thao tác hàng loạt khi bật Chọn nhiều -->
           <div class="batch-action-bar hidden" id="batch-action-bar">
-            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div class="batch-action-meta">
               <span style="font-size:12px;font-weight:700;color:var(--accent);" id="batch-selected-count">Đã chọn 0 ảnh</span>
-              <button class="btn btn-outline btn-sm" onclick="selectAllVisiblePhotos()">Chọn tất cả</button>
-              <button class="btn btn-outline btn-sm" onclick="clearPhotoSelection(true)">Bỏ chọn</button>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-outline btn-sm" onclick="selectAllVisiblePhotos()">Chọn tất cả</button>
+                <button class="btn btn-outline btn-sm" onclick="clearPhotoSelection(true)">Bỏ chọn</button>
+              </div>
             </div>
             <div class="batch-action-controls">
               <select id="batch-move-folder-select" title="Chọn thư mục đích"></select>
@@ -1515,7 +1858,7 @@
 
           <div class="settings-group">
             <h3>💾 Sao lưu / Khôi phục dữ liệu</h3>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <div class="settings-backup-actions">
               <button class="btn btn-outline" onclick="exportData()">📤 Xuất JSON</button>
               <button class="btn btn-outline" onclick="document.getElementById('import-file').click()">📥 Nhập JSON</button>
               <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)" />
@@ -1580,8 +1923,8 @@
 
     <div class="form-group" id="modal-folder-group" style="display:none;">
       <label>📁 Lưu vào Thư mục</label>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <select id="modal-folder-select" style="flex:1;"></select>
+      <div class="select-with-btn">
+        <select id="modal-folder-select"></select>
         <button type="button" class="btn btn-outline btn-sm" onclick="quickCreateFolderForSelect('modal-folder-select')">+ Mới</button>
       </div>
     </div>
@@ -1591,7 +1934,7 @@
       <img id="modal-preview-img" src="" alt="Preview" />
     </div>
 
-    <div style="display:flex;gap:10px;justify-content:flex-end;">
+    <div class="modal-footer-actions">
       <button class="btn btn-outline" onclick="closeImgModal()">Hủy</button>
       <button class="btn btn-primary" onclick="applyModalImage()">✅ Áp dụng</button>
     </div>
@@ -1613,8 +1956,8 @@
     <div class="batch-modal-body">
       <div class="form-group" style="margin-bottom:14px;">
         <label>📁 Lưu vào Thư mục</label>
-        <div style="display:flex;gap:8px;align-items:center;">
-          <select id="batch-folder-select" style="flex:1;"></select>
+        <div class="select-with-btn">
+          <select id="batch-folder-select"></select>
           <button type="button" class="btn btn-outline btn-sm" onclick="quickCreateFolderForSelect('batch-folder-select')">+ Tạo mới</button>
         </div>
       </div>
@@ -1650,7 +1993,7 @@
       <div class="batch-count-badge" id="batch-count-badge">
         Chưa chọn ảnh nào
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <div class="batch-footer-actions">
         <button class="btn btn-outline btn-sm" onclick="clearBatchStaged()" id="batch-clear-btn" style="display:none;">🗑 Xóa tất cả</button>
         <button class="btn btn-outline" onclick="closeBatchUploadModal()">Hủy</button>
         <button class="btn btn-primary" id="batch-confirm-btn" onclick="confirmBatchUpload()" disabled>
@@ -1678,7 +2021,7 @@
         Hiển thị ảnh trong thư mục này lên trang chủ
       </label>
     </div>
-    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px;">
+    <div class="modal-footer-actions" style="margin-top:18px;">
       <button class="btn btn-outline" onclick="closeFolderModal()">Hủy</button>
       <button class="btn btn-primary" onclick="saveFolderModal()">💾 Lưu thư mục</button>
     </div>
@@ -1697,12 +2040,12 @@
     </p>
     <div class="form-group">
       <label>Thư mục đích</label>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <select id="move-target-select" style="flex:1;"></select>
+      <div class="select-with-btn">
+        <select id="move-target-select"></select>
         <button type="button" class="btn btn-outline btn-sm" onclick="quickCreateFolderForSelect('move-target-select')">+ Mới</button>
       </div>
     </div>
-    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px;">
+    <div class="modal-footer-actions" style="margin-top:18px;">
       <button class="btn btn-outline" onclick="closeMoveModal()">Hủy</button>
       <button class="btn btn-primary" onclick="confirmMoveModal()">✅ Chuyển ngay</button>
     </div>
@@ -1844,6 +2187,11 @@ let selectedPhotoKeys = new Set(); // format: `${folderId}:::${imgIdx}`
 let folderModalEditId = null;
 let quickCreateTargetSelectId = null;
 let movePendingItems = []; // array of { folderId, imgIdx }
+let folderOrderSaveTimer = null;
+let lastMovedFolderId = null;
+let lastMovedFolderTimer = null;
+let folderDragState = null;
+let suppressFolderClickUntil = 0;
 let modalCallback = null;
 let modalCurrentSrc = '';
 
@@ -1852,6 +2200,7 @@ window.addEventListener('DOMContentLoaded', () => {
   initSecurity();
   setupNavigation();
   setupPortfolioTabs();
+  setupFolderDragAndDrop();
 });
 
 /* ═══════════════════════════════════════════
@@ -2070,6 +2419,14 @@ document.addEventListener('click', function(e) {
   const dropdown = document.getElementById('topbar-dropdown');
   if (dropdown && btn && !btn.contains(e.target) && !dropdown.contains(e.target)) {
     dropdown.classList.remove('open');
+  }
+});
+
+// Prevent stuck body scroll when rotating/resizing from mobile drawer to desktop
+window.addEventListener('resize', function() {
+  if (window.innerWidth > 820) {
+    closeSidebar();
+    closeTopbarMenu();
   }
 });
 
@@ -2407,6 +2764,7 @@ async function optimizeAllStoredImages() {
 }
 
 async function safeSaveData(successMsg = '✅ Đã lưu') {
+  cancelPendingFolderOrderSave();
   ensurePortfolioFolders();
   syncPortfolioFromFolders();
 
@@ -2462,7 +2820,271 @@ async function cleanOldLocalStorageCache() {
   }
 }
 
+function cancelPendingFolderOrderSave() {
+  if (folderOrderSaveTimer) {
+    clearTimeout(folderOrderSaveTimer);
+    folderOrderSaveTimer = null;
+  }
+}
+
+function scheduleFolderOrderSave() {
+  cancelPendingFolderOrderSave();
+  folderOrderSaveTimer = setTimeout(() => {
+    folderOrderSaveTimer = null;
+    safeSaveData('✅ Đã lưu thứ tự album');
+  }, 650);
+}
+
+function applyFolderOrderByIds(newOrderIds, movedFolderId) {
+  ensurePortfolioFolders();
+  const folders = adminData.portfolioFolders;
+  const byId = new Map(folders.map(f => [f.id, f]));
+  const reordered = [];
+  const seen = new Set();
+
+  newOrderIds.forEach(id => {
+    if (byId.has(id) && !seen.has(id)) {
+      reordered.push(byId.get(id));
+      seen.add(id);
+    }
+  });
+  folders.forEach(f => {
+    if (!seen.has(f.id)) reordered.push(f);
+  });
+
+  const changed = reordered.some((f, i) => f !== folders[i]);
+  if (!changed) return false;
+
+  adminData.portfolioFolders = reordered;
+  if (movedFolderId) {
+    lastMovedFolderId = movedFolderId;
+    if (lastMovedFolderTimer) clearTimeout(lastMovedFolderTimer);
+    lastMovedFolderTimer = setTimeout(() => {
+      lastMovedFolderId = null;
+      lastMovedFolderTimer = null;
+    }, 700);
+  }
+  syncPortfolioFromFolders();
+  renderPortfolio();
+  scheduleFolderOrderSave();
+  return true;
+}
+
+function setupFolderDragAndDrop() {
+  const chipsEl = document.getElementById('folder-chips');
+  if (!chipsEl) return;
+
+  // Swallow click right after a drag or when tapping the drag grip itself
+  chipsEl.addEventListener('click', (e) => {
+    if (Date.now() < suppressFolderClickUntil || e.target.closest('.folder-drag-handle')) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
+
+  // Prevent mobile long-press context menu on draggable folder chips
+  chipsEl.addEventListener('contextmenu', (e) => {
+    if (e.target.closest('.folder-chip[data-folder-id]')) {
+      e.preventDefault();
+    }
+  });
+
+  chipsEl.addEventListener('pointerdown', (e) => {
+    if (folderDragState) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+    const chip = e.target.closest('.folder-chip[data-folder-id]');
+    if (!chip || !chipsEl.contains(chip)) return;
+
+    const draggableCount = chipsEl.querySelectorAll('.folder-chip[data-folder-id]').length;
+    if (draggableCount < 2) return;
+
+    const rect = chip.getBoundingClientRect();
+    const fromHandle = !!e.target.closest('.folder-drag-handle');
+
+    folderDragState = {
+      chip,
+      chipsEl,
+      folderId: chip.dataset.folderId,
+      pointerId: e.pointerId,
+      pointerType: e.pointerType,
+      startX: e.clientX,
+      startY: e.clientY,
+      offsetX: e.clientX - rect.left,
+      offsetY: e.clientY - rect.top,
+      width: rect.width,
+      height: rect.height,
+      fromHandle,
+      active: false,
+      longPressTimer: null,
+      ghost: null,
+      initialOrder: Array.from(chipsEl.querySelectorAll('.folder-chip[data-folder-id]')).map(el => el.dataset.folderId),
+      lastSwapId: null,
+      lastSwapAt: 0
+    };
+
+    if (fromHandle) {
+      e.preventDefault();
+      activateFolderDrag();
+    } else if (e.pointerType === 'touch' || e.pointerType === 'pen') {
+      folderDragState.longPressTimer = setTimeout(() => {
+        activateFolderDrag();
+      }, 220);
+    }
+  });
+
+  document.addEventListener('pointermove', (e) => {
+    if (!folderDragState || e.pointerId !== folderDragState.pointerId) return;
+    const dx = e.clientX - folderDragState.startX;
+    const dy = e.clientY - folderDragState.startY;
+
+    if (!folderDragState.active) {
+      if (folderDragState.pointerType === 'mouse') {
+        if (Math.hypot(dx, dy) > 6) {
+          activateFolderDrag();
+        }
+      } else if (Math.hypot(dx, dy) > 8) {
+        // User is scrolling the page — cancel pending long-press
+        cancelFolderDragState();
+      }
+      if (!folderDragState || !folderDragState.active) return;
+    }
+
+    positionFolderGhost(e.clientX, e.clientY);
+    reorderFolderChipAtPoint(e.clientX, e.clientY);
+
+    // Gentle viewport auto-scroll when dragging near screen edges
+    if (e.clientY < 80) window.scrollBy(0, -6);
+    else if (e.clientY > window.innerHeight - 80) window.scrollBy(0, 6);
+  });
+
+  document.addEventListener('touchmove', (e) => {
+    if (folderDragState && folderDragState.active) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+
+  document.addEventListener('pointerup', finishFolderDrag);
+  document.addEventListener('pointercancel', finishFolderDrag);
+}
+
+function activateFolderDrag() {
+  const st = folderDragState;
+  if (!st || st.active) return;
+  if (st.longPressTimer) {
+    clearTimeout(st.longPressTimer);
+    st.longPressTimer = null;
+  }
+  st.active = true;
+
+  const ghost = st.chip.cloneNode(true);
+  ghost.removeAttribute('data-folder-id');
+  ghost.removeAttribute('onclick');
+  ghost.classList.remove('just-moved', 'is-dragging-placeholder');
+  ghost.classList.add('folder-chip-ghost');
+  ghost.style.width = st.width + 'px';
+  ghost.style.height = st.height + 'px';
+  document.body.appendChild(ghost);
+  st.ghost = ghost;
+
+  st.chip.classList.add('is-dragging-placeholder');
+  st.chipsEl.classList.add('is-reordering');
+  positionFolderGhost(st.startX, st.startY);
+
+  try { st.chip.setPointerCapture(st.pointerId); } catch (_) {}
+  if (st.pointerType !== 'mouse' && navigator.vibrate) {
+    try { navigator.vibrate(18); } catch (_) {}
+  }
+}
+
+function positionFolderGhost(clientX, clientY) {
+  const st = folderDragState;
+  if (!st || !st.ghost) return;
+  const x = clientX - st.offsetX;
+  const y = clientY - st.offsetY;
+  st.ghost.style.transform = `translate3d(${x}px, ${y}px, 0) scale(1.06)`;
+}
+
+function reorderFolderChipAtPoint(clientX, clientY) {
+  const st = folderDragState;
+  if (!st || !st.active) return;
+
+  const el = document.elementFromPoint(clientX, clientY);
+  const target = el && el.closest ? el.closest('.folder-chip[data-folder-id]') : null;
+  if (!target || !st.chipsEl.contains(target) || target === st.chip) {
+    st.lastSwapId = null;
+    return;
+  }
+
+  const targetId = target.dataset.folderId;
+  if (targetId === st.lastSwapId && (Date.now() - st.lastSwapAt) < 180) return;
+
+  const list = Array.from(st.chipsEl.querySelectorAll('.folder-chip[data-folder-id]'));
+  const dragIdx = list.indexOf(st.chip);
+  const targetIdx = list.indexOf(target);
+  if (dragIdx < 0 || targetIdx < 0 || dragIdx === targetIdx) return;
+
+  const targetRect = target.getBoundingClientRect();
+  const sameRow = Math.abs(clientY - (targetRect.top + targetRect.height / 2)) < targetRect.height * 0.65;
+  if (sameRow) {
+    if (dragIdx < targetIdx && clientX < targetRect.left + targetRect.width * 0.45) return;
+    if (dragIdx > targetIdx && clientX > targetRect.left + targetRect.width * 0.55) return;
+  }
+
+  if (dragIdx < targetIdx) {
+    st.chipsEl.insertBefore(st.chip, target.nextSibling);
+  } else {
+    st.chipsEl.insertBefore(st.chip, target);
+  }
+  st.lastSwapId = targetId;
+  st.lastSwapAt = Date.now();
+}
+
+function cancelFolderDragState() {
+  const st = folderDragState;
+  if (!st) return;
+  if (st.longPressTimer) {
+    clearTimeout(st.longPressTimer);
+    st.longPressTimer = null;
+  }
+  if (st.ghost) {
+    st.ghost.remove();
+    st.ghost = null;
+  }
+  st.chip.classList.remove('is-dragging-placeholder');
+  st.chipsEl.classList.remove('is-reordering');
+  folderDragState = null;
+}
+
+function finishFolderDrag(e) {
+  const st = folderDragState;
+  if (!st || (e && e.pointerId !== undefined && e.pointerId !== st.pointerId)) return;
+
+  const wasActive = st.active;
+  const movedId = st.folderId;
+  const chipsEl = st.chipsEl;
+  const cancelled = e && e.type === 'pointercancel';
+  const initialOrder = st.initialOrder;
+
+  cancelFolderDragState();
+
+  if (!wasActive) return;
+
+  suppressFolderClickUntil = Date.now() + 250;
+  if (cancelled) {
+    renderPortfolio();
+    return;
+  }
+
+  const newOrderIds = Array.from(chipsEl.querySelectorAll('.folder-chip[data-folder-id]')).map(el => el.dataset.folderId);
+  const changed = newOrderIds.some((id, i) => id !== initialOrder[i]);
+  if (changed) {
+    applyFolderOrderByIds(newOrderIds, movedId);
+  }
+}
+
 function saveAllData() {
+  cancelPendingFolderOrderSave();
   collectAllForms();
   safeSaveData('✅ Đã lưu');
 }
@@ -2477,6 +3099,7 @@ function collectAllForms() {
 
 function resetToDefaults() {
   if (!confirm('Reset tất cả về mặc định?')) return;
+  cancelPendingFolderOrderSave();
   localStorage.removeItem(STORAGE_KEY);
   adminData = JSON.parse(JSON.stringify(DEFAULT_DATA));
   currentFolderId = 'all';
@@ -2505,6 +3128,7 @@ function importData(event) {
   reader.onload = (e) => {
     try {
       const data = JSON.parse(e.target.result);
+      cancelPendingFolderOrderSave();
       adminData = deepMerge(JSON.parse(JSON.stringify(DEFAULT_DATA)), data);
       currentFolderId = 'all';
       clearPhotoSelection();
@@ -2754,19 +3378,24 @@ function renderPortfolio() {
   const totalMatchingPhotos = matchingFolders.reduce((sum, f) => sum + (f.images ? f.images.length : 0), 0);
   const chipsEl = document.getElementById('folder-chips');
   if (chipsEl) {
+    const canDrag = matchingFolders.length >= 2;
     let chipsHtml = `
       <button type="button" class="folder-chip ${currentFolderId === 'all' ? 'active' : ''}" onclick="selectFolderFilter('all')">
-        <span>📂 Tất cả thư mục</span>
+        <span class="folder-chip-label">📂 Tất cả thư mục</span>
         <span class="folder-chip-count">${totalMatchingPhotos}</span>
       </button>
     `;
     matchingFolders.forEach(folder => {
       const isHidden = (folder.visible === false);
       const hideIcon = isHidden ? '🙈 ' : '';
+      const movedClass = (folder.id === lastMovedFolderId) ? 'just-moved' : '';
+      const handleHtml = canDrag ? '<span class="folder-drag-handle" aria-hidden="true" title="Kéo để sắp xếp">⠿</span>' : '';
       chipsHtml += `
-        <button type="button" class="folder-chip ${currentFolderId === folder.id ? 'active' : ''} ${isHidden ? 'is-hidden-folder' : ''}"
+        <button type="button" class="folder-chip ${currentFolderId === folder.id ? 'active' : ''} ${isHidden ? 'is-hidden-folder' : ''} ${movedClass}"
+          data-folder-id="${escHtml(folder.id)}"
           onclick="selectFolderFilter('${escHtml(folder.id)}')">
-          <span>${hideIcon}📁 ${escHtml(folder.name)}</span>
+          ${handleHtml}
+          <span class="folder-chip-label">${hideIcon}📁 ${escHtml(folder.name)}</span>
           <span class="folder-chip-count">${folder.images.length}</span>
         </button>
       `;
@@ -2838,9 +3467,11 @@ function renderPortfolio() {
 
       const showFolderBadge = (!activeFolder);
       item.innerHTML = `
-        <div class="port-select-check">${isSelected ? '✓' : ''}</div>
-        <img class="port-img-thumb" src="${src}" alt="${escHtml(folder.name)} ${imgIdx + 1}" onerror="this.src='';this.style.background='#1e1e1e'" />
-        ${showFolderBadge ? `<div class="item-folder-badge">📁 ${escHtml(folder.name)}</div>` : ''}
+        <div class="port-img-thumb-wrap">
+          <div class="port-select-check">${isSelected ? '✓' : ''}</div>
+          <img class="port-img-thumb" src="${src}" alt="${escHtml(folder.name)} ${imgIdx + 1}" onerror="this.src='';this.style.background='#1e1e1e'" />
+          ${showFolderBadge ? `<div class="item-folder-badge">📁 ${escHtml(folder.name)}</div>` : ''}
+        </div>
         <div class="port-img-actions">
           <button class="btn btn-outline btn-sm btn-icon" onclick="openMoveModalForOne('${escHtml(folder.id)}', ${imgIdx})" title="Chuyển sang thư mục khác">📁</button>
           <button class="btn btn-outline btn-sm btn-icon" onclick="openImgModal('portfolio', { folderId: '${escHtml(folder.id)}', imgIdx: ${imgIdx} })" title="Thay ảnh">✏️</button>
@@ -3156,6 +3787,7 @@ function deleteActiveFolder() {
 
   adminData.portfolioFolders = adminData.portfolioFolders.filter(f => f.id !== folder.id);
   currentFolderId = 'all';
+  cancelPendingFolderOrderSave();
   syncPortfolioFromFolders();
   renderPortfolio();
   safeSaveData(`🗑 Đã xóa "${folder.name}"`);

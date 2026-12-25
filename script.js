@@ -823,7 +823,7 @@ applyAdminData();
   const portGrid = document.getElementById('portfolio-grid');
   if (!filtersWrap && !portGrid) return;
 
-  const PREVIEW_LIMIT_IN_ALL = 8;
+  const PREVIEW_LIMIT_IN_ALL = 4;
   let activeFilter = 'all';
   let currentDynamicFolders = null;
   const expandedFolderIds = new Set();
@@ -1094,7 +1094,7 @@ applyAdminData();
         moreBtn.dataset.expanded = 'true';
         moreBtn.textContent = 'Thu gọn';
       } else {
-        // Thu gọn lại còn 8 ảnh xem trước
+        // Thu gọn lại còn 4 ảnh xem trước
         expandedFolderIds.delete(folderId);
         portGrid.querySelectorAll('.port-item').forEach(el => {
           if (el.dataset.folderId === folderId && parseInt(el.dataset.photoIdx, 10) >= PREVIEW_LIMIT_IN_ALL) {
